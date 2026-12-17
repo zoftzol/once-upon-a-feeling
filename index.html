@@ -1590,6 +1590,24 @@ button.tarot-tile:active{transform:scale(.95)}
 .cr2-pair .cr2-think{max-height:none;max-width:96%}
 .cr2-intro .cr2-pair{margin-bottom:clamp(17px, 3cqh, 26px)}   /* clears the "ทำไปทีละขั้นตอน" sign, which rides up over its box */
 .cr-screen.cr2:not(.cr2-intro) .cr2-foot{margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px}   /* footer bleed matches the new 8px side margin */
+/* Batch 05 — Facts vs. Interpretations */
+.cr2-cats li .cr2-sl{text-wrap:balance}
+.cr2-ex{display:flex;flex-direction:column;align-items:center;margin-top:4px;padding:4px 10px 5px;border-radius:12px;background:rgba(255,255,255,.72);
+  font-family:var(--font-display);font-weight:600;font-size:clamp(.72rem, min(1.9cqh, 3.5cqw), .95rem);line-height:1.3;color:#5A3A24;text-wrap:balance}
+.cr2-ex i{font-style:normal;font-weight:700;font-size:.82em;color:#8A6A4C}
+.cr2-say{text-wrap:balance}
+.cr2-intro .cr2-pair{min-height:clamp(112px, 22cqh, 190px)}   /* the thinking rabbit keeps a readable size; a short phone scrolls a little instead */
+.cr2-intro .cr2-scene{flex:1 0 auto;min-height:auto}   /* never shrinks below its content, so the bubble can never ride up over the title */
+.cr2 .cr-h-task{font-size:clamp(1.05rem, 4.9cqw, 1.45rem);line-height:1.35;text-wrap:balance;margin-bottom:12px}
+.cr2 .cr-pool-1 .cr-card span,.cr2 .cr-drop .cr-card:not(.is-ev) span{overflow-wrap:normal;text-wrap:balance}
+@container (max-width: 374px){.cr2 .cr-pool-1{grid-template-columns:repeat(2, 1fr)}}   /* narrow phones: 2 wider columns, so a card reads in 2–3 lines */
+.cr-zone-t small{text-wrap:balance}
+.cr2-dock{flex-direction:column;align-items:center;gap:8px;padding-top:10px;background:linear-gradient(rgba(248,248,232,0), rgba(248,248,232,.97) 12px)}
+.cr2-dock .cr-guide{width:min(100%, 440px)}
+.cr2-dock .cr-guide-art img{width:min(18%, 72px)}
+.cr2-dock .cr-feedback{min-height:0;padding:8px 14px}
+@media (max-height:700px){.cr2-dock{gap:6px;padding-top:6px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}.cr2-dock .cr-guide-art img{width:min(14%, 52px)}
+  .cr2-dock .cr-feedback{font-size:.84rem;line-height:1.4;padding:6px 12px}.cr2 .cr2-dock .cr2-btn{min-height:50px}}
 @media (prefers-reduced-motion: reduce){.cr-card,.cr-zone,.cr-tab{transition:none}.cr-card.is-new,.cr-sheet,.cr-sheet-card{animation:none}.cr-mirror.is-shimmer .cr-shimmer{animation:none}}
 
 /* ===== Reflective Journaling ===== */
@@ -4998,37 +5016,50 @@ const CR_CONFIG = {
     mirrorPill: [226, 1218, 714, 1294], mirrorButton: [180, 1478, 760, 1605], mirrorSeen: [330, 1446, 610, 1478],
   },
   intro: {
-    spirit: "หลังแข่งกับเต่า กระต่ายมีหลายเรื่องผุดขึ้นมาในหัว มาช่วยกันแยกว่าอะไรเกิดขึ้นจริง และอะไรคือสิ่งที่กระต่ายคิดหรือคาดเดาจากเหตุการณ์นั้น",
+    spirit: "หลังแข่งกับเต่า มีหลายเรื่องผุดขึ้นมาในหัวของน้อง มาช่วยน้องแยกสิ่งที่เกิดขึ้นจริง ออกจากสิ่งที่น้องคิดกันเถอะ!",
+    spiritPhrases: ["หลังแข่งกับเต่า", "มีหลายเรื่อง", "ผุดขึ้นมาในหัวของน้อง", "มาช่วยน้องแยก", "สิ่งที่เกิดขึ้นจริง", "ออกจากสิ่งที่น้องคิด", "กันเถอะ!"],
     button: "เริ่มจัดการ์ด",
     categories: [   // the two boxes under the rabbit = the two sorting categories (no numbers)
-      { title: "ข้อเท็จจริง", sub: "สิ่งที่เกิดขึ้นจริงในเรื่อง", icon: "assets/cr/icon-fact.webp", tone: "blue" },
-      { title: "การตีความ", sub: "สิ่งที่กระต่ายคาดเดาหรือสรุปจากเหตุการณ์", icon: "assets/cr/icon-thought.webp", tone: "lavender" },
+      { title: "ข้อเท็จจริง", sub: "สิ่งที่เกิดขึ้นจริงและตรวจสอบได้", subPhrases: ["สิ่งที่เกิดขึ้นจริง", "และตรวจสอบได้"],
+        ex: "เต่าเข้าเส้นชัยก่อนกระต่าย", exPhrases: ["เต่าเข้าเส้นชัย", "ก่อนกระต่าย"], icon: "assets/cr/icon-fact.webp", tone: "blue" },
+      { title: "การตีความ", sub: "สิ่งที่เราคิดหรือคาดเดาจากเหตุการณ์", subPhrases: ["สิ่งที่เราคิด", "หรือคาดเดา", "จากเหตุการณ์"],
+        ex: "เต่าคงคิดว่ากระต่ายไม่เก่ง", exPhrases: ["เต่าคงคิดว่า", "กระต่ายไม่เก่ง"], icon: "assets/cr/icon-thought.webp", tone: "lavender" },
     ],
     alt: "Facts vs. Interpretations แยกข้อเท็จจริงกับการตีความ",
   },
   step1: {
     badge: "Facts vs. Interpretations", heading: "แยกข้อเท็จจริงกับการตีความ",
-    instruction: "ช่วยกระต่ายแยกว่าสิ่งไหนคือข้อเท็จจริง สิ่งไหนคือความคิด แล้วลากการ์ดแต่ละใบไปไว้ในช่องที่ตรงกับข้อความ",
+    instruction: "มาช่วยน้องจัดการ์ดให้ตรงกับประเภทของข้อความกันเถอะ!",   // Batch 05: shown as the screen's heading (the TH title stays for screen readers)
+    instructionPhrases: ["มาช่วยน้องจัดการ์ด", "ให้ตรงกับประเภท", "ของข้อความกันเถอะ!"],
+    control: "ลากการ์ดลงในช่อง หรือแตะเลือกการ์ดแล้วแตะช่องที่ต้องการ",   // the guide rabbit's opening line (replaces the old hint, which repeated the instruction)
     requireMatch: true,   // "ถัดไป" opens only when all 8 cards sit in their matching box
     checkOnDrop: true,    // a wrong drop bounces back (nothing stored, counter unchanged); right drops stay
-    wrongDrop: "ลองอ่านอีกครั้งนะ ประโยคนี้บอกว่าเกิดอะไรขึ้น หรือบอกว่ากระต่ายคิดอะไร?",
+    wrongDrop: "ลองอ่านอีกครั้งนะ ประโยคนี้บอกว่าเกิดอะไรขึ้น หรือบอกว่าน้องตีความเหตุการณ์อย่างไร?",
     hint: "ลองคิดดูว่า ข้อความไหนเป็นสิ่งที่เกิดขึ้นจริง และข้อความไหนเป็นสิ่งที่กระต่ายคิดหรือเดาเอง",
     progress: "การ์ดที่จัดแล้ว",
     sceneAlt: "กระต่ายนั่งกอดอกโกรธ ภูตกระต่ายลอยอยู่ข้าง ๆ",
     zones: [
-      { id: "fact", title: "ข้อเท็จจริง", sub: "สิ่งที่เกิดขึ้นและตรวจสอบได้", icon: "assets/cr/icon-fact.webp", tone: "blue" },
-      { id: "thought", title: "การตีความ", sub: "สิ่งที่กระต่ายตีความหรือคาดเดา", icon: "assets/cr/icon-thought.webp", tone: "lavender" },
+      { id: "fact", title: "ข้อเท็จจริง", sub: "สิ่งที่เกิดขึ้นจริงและตรวจสอบได้", subPhrases: ["สิ่งที่เกิดขึ้นจริง", "และตรวจสอบได้"], icon: "assets/cr/icon-fact.webp", tone: "blue" },
+      { id: "thought", title: "การตีความ", sub: "สิ่งที่เราคิดหรือคาดเดาจากเหตุการณ์", subPhrases: ["สิ่งที่เราคิด", "หรือคาดเดา", "จากเหตุการณ์"], icon: "assets/cr/icon-thought.webp", tone: "lavender" },
     ],
     // shown in this order (left → right, top → bottom). category = the answer each drop is checked against (never shown)
     cards: [
-      { id: "s1-n1", text: "ฉันมันขี้เกียจ สะเพร่า และแย่มาก\u00A0ๆ", category: "thought", tone: "yellow" },
-      { id: "s1-n2", text: "ฉันหลับระหว่างแข่ง", category: "fact", tone: "pink" },
-      { id: "s1-n3", text: "ฉันได้ยินเพื่อน\u00A0ๆ หัวเราะ", category: "fact", tone: "cream" },
-      { id: "s1-n7", text: "ฉันคงทำให้ทุกคนผิดหวัง", category: "thought", tone: "lavender" },
-      { id: "s1-n4", text: "ฉันเข้าเส้น\u2060ชัยหลังเต่า", category: "fact", tone: "yellow" },
-      { id: "s1-n8", text: "เต่าคงดีใจที่เห็นฉันแพ้", category: "thought", tone: "pink" },
-      { id: "s1-n5", text: "ตอนเริ่มแข่ง ฉันวิ่งนำเต่า", category: "fact", tone: "cream" },
-      { id: "s1-n6", text: "ฉันต้องโดนล้อและดูถูกไปตลอดชีวิตแน่\u00A0ๆ", category: "thought", tone: "lavender" },
+      { id: "s1-n1", text: "ฉันมันขี้เกียจ สะเพร่า และแย่มาก\u00A0ๆ", category: "thought", tone: "yellow",
+        explanation: "เป็นการตีความ เพราะน้องกำลังตัดสินตัวเองจากเหตุการณ์ที่เกิดขึ้น" },
+      { id: "s1-n2", text: "ฉันหลับระหว่างแข่ง", category: "fact", tone: "pink",
+        explanation: "เป็นข้อเท็จจริง เพราะเป็นสิ่งที่เกิดขึ้นระหว่างการแข่งขัน" },
+      { id: "s1-n3", text: "ฉันได้ยินเพื่อน\u00A0ๆ หัวเราะ", category: "fact", tone: "cream",
+        explanation: "เป็นข้อเท็จจริง เพราะน้องได้ยินเสียงหัวเราะ แต่ยังไม่รู้ว่าเพื่อนหัวเราะเรื่องอะไร" },
+      { id: "s1-n7", text: "ฉันคงทำให้ทุกคนผิดหวัง", category: "thought", tone: "lavender",
+        explanation: "เป็นการตีความ เพราะน้องยังไม่รู้ว่าทุกคนรู้สึกอย่างไร" },
+      { id: "s1-n4", text: "ฉันเข้าเส้น\u2060ชัยหลังเต่า", category: "fact", tone: "yellow",
+        explanation: "เป็นข้อเท็จจริง เพราะเป็นผลการแข่งขันที่ตรวจสอบได้" },
+      { id: "s1-n8", text: "เต่าคงดีใจที่เห็นฉันแพ้", category: "thought", tone: "pink",
+        explanation: "เป็นการตีความ เพราะน้องกำลังคาดเดาความรู้สึกของเต่า" },
+      { id: "s1-n5", text: "ตอนเริ่มแข่ง ฉันวิ่งนำเต่า", category: "fact", tone: "cream",
+        explanation: "เป็นข้อเท็จจริง เพราะเป็นสิ่งที่เกิดขึ้นในช่วงเริ่มการแข่งขัน" },
+      { id: "s1-n6", text: "ฉันต้องโดนล้อและดูถูกไปตลอดชีวิตแน่\u00A0ๆ", category: "thought", tone: "lavender",
+        explanation: "เป็นการตีความ เพราะน้องกำลังคาดการณ์สิ่งที่ยังไม่เกิดขึ้น" },
     ],
     // gentle feedback when a card lands somewhere other than its suggested category (keyed by suggested category)
     reconsider: {
@@ -5093,7 +5124,7 @@ const CR_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a
 const CR_GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8l1.6 2.5 2.9-.7.7 2.9 2.5 1.6-1.5 2.6 1.5 2.6-2.5 1.6-.7 2.9-2.9-.7L12 21.2l-1.6-2.5-2.9.7-.7-2.9-2.5-1.6 1.5-2.6-1.5-2.6 2.5-1.6.7-2.9 2.9.7z"/></svg>';
 
 /* ---------- DragDropController — one pointer at a time; tap/keyboard handled by the click event ---------- */
-function CrDragDrop(scope, { onDrop, scroller }) {
+function CrDragDrop(scope, { onDrop, scroller, bar }) {
   let drag = null, raf = 0, suppressClick = false;
   // Hit test on the WHOLE visible category box (+ a small tolerance), read fresh from getBoundingClientRect each time,
   // so it stays right after scrolling / resizing and child elements never block it. Nearest box wins → no overlaps.
@@ -5101,7 +5132,9 @@ function CrDragDrop(scope, { onDrop, scroller }) {
   // Target box for a drop: (1) the box the pointer is in (+ tolerance; the whole box counts — title, border, cards
   // already inside; 30 px tolerance), else (2) the box the dragged card clearly overlaps (≥ 25 % of the card's area), so a release just
   // past an edge still lands. `card` is the card's real rect at that moment (target position, not the eased ghost).
+  const barTop = () => { const b = bar && bar(); return b ? b.getBoundingClientRect().top : Infinity; };
   const zoneAt = (x, y, card) => {
+    if (y > barTop()) return null;                       // over the sticky guide / button bar: boxes hidden behind it never catch a card
     let best = null, bestD = Infinity, ov = null, ovA = 0;
     scope.querySelectorAll(".cr-zone[data-zone]").forEach(z => {
       const r = z.getBoundingClientRect();
@@ -5126,8 +5159,9 @@ function CrDragDrop(scope, { onDrop, scroller }) {
   const frame = () => {   // per-frame work that doesn't move the card: edge auto-scroll + target highlight
     if (!drag || !drag.ghost) return;
     const r = scroller.getBoundingClientRect(), edge = 44;   // only very close to the screen edge, so dropping near a box's top never drifts
+    const bottom = Math.min(r.bottom, barTop() + 20);      // …or close to the sticky bar's top edge
     if (drag.py < r.top + edge) scroller.scrollTop -= Math.ceil((r.top + edge - drag.py) / 6);
-    else if (drag.py > r.bottom - edge) scroller.scrollTop += Math.ceil((drag.py - (r.bottom - edge)) / 6);
+    else if (drag.py > bottom - edge) scroller.scrollTop += Math.ceil((drag.py - (bottom - edge)) / 6);
     const z = zoneAt(drag.px, drag.py, cardRect());
     if (z !== drag.over) { drag.over && drag.over.classList.remove("is-over"); z && z.classList.add("is-over"); drag.over = z; }
     raf = requestAnimationFrame(frame);
@@ -5246,11 +5280,11 @@ function CognitiveRestructuringGame(root, api, { replay } = {}) {
         ${topBar()}
         <h1 class="cr2-title"><span class="en">Facts vs. Interpretations</span><span class="th">แยกข้อเท็จจริงกับการตีความ</span></h1>
         <div class="cr2-scene">
-          <p class="cr2-say">${esc(C.intro.spirit)}</p>
+          <p class="cr2-say">${phrasesHTML(C.intro.spirit, C.intro.spiritPhrases)}</p>
           <div class="cr2-pair"><span class="cr2-think" role="img" aria-label="กระต่ายนั่งคิด แล้วนึกออก มีหลอดไฟสว่างขึ้นในความคิด">${V.think.map((src, k) => `<img data-f="${k + 1}" src="${src}" width="600" height="631" alt="" draggable="false">`).join("")}</span></div>
         </div>
         <section class="cr2-steps cr2-cats" aria-label="หมวดที่จะใช้จัดการ์ด">
-          <ul>${C.intro.categories.map(k => `<li data-tone="${k.tone}"><img src="${k.icon}" alt="" draggable="false"><b>${esc(k.title)}</b><span class="cr2-sl">${esc(k.sub)}</span></li>`).join("")}</ul>
+          <ul>${C.intro.categories.map(k => `<li data-tone="${k.tone}"><img src="${k.icon}" alt="" draggable="false"><b>${esc(k.title)}</b><span class="cr2-sl">${phrasesHTML(k.sub, k.subPhrases)}</span><span class="cr2-ex"><i>ตัวอย่าง</i><span>“${phrasesHTML(k.ex, k.exPhrases)}”</span></span></li>`).join("")}</ul>
         </section>
         <div class="cr2-foot cr2-foot-intro">${mainBtn(C.intro.button, 'data-cr="start"')}</div>
       </div>`;
@@ -5276,7 +5310,7 @@ function CognitiveRestructuringGame(root, api, { replay } = {}) {
         <div class="cr-zone" data-tone="${z.tone}" data-zone="${z.id}">
           <button class="cr-zone-hit" data-zone="${z.id}" aria-label="วางการ์ดที่เลือกในช่อง ${esc(z.title)}">
             <img class="cr-zone-icon" src="${z.icon}" alt="" draggable="false">
-            <span class="cr-zone-t"><b>${esc(z.title)}</b><small>${esc(z.sub)}</small></span>
+            <span class="cr-zone-t"><b class="nobr">${esc(z.title)}</b><small>${z.subPhrases ? phrasesHTML(z.sub, z.subPhrases) : esc(z.sub)}</small></span>
           </button>
           <div class="cr-drop" data-zone="${z.id}">${placed(z.id).map(c => cardHTML(c, true)).join("")}</div>
         </div>`).join("")}</div>`;
@@ -5295,15 +5329,16 @@ function CognitiveRestructuringGame(root, api, { replay } = {}) {
         ${topBar()}
         <section class="cr-panel" aria-labelledby="cr-h">
           <span class="cr-badge">${esc(D.badge)}</span>
-          <h1 class="cr-h" id="cr-h" tabindex="-1">${esc(D.heading)}</h1>
-          <p class="cr-inst">${esc(D.instruction)}</p>
+          <h1 class="cr-h cr-h-task" id="cr-h" tabindex="-1"><span class="sr-only">${esc(D.heading)}: </span>${phrasesHTML(D.instruction, D.instructionPhrases)}</h1>
           ${B.poolHTML}${B.zonesHTML}
           <p class="cr-progress"><span>${esc(D.progress)}</span> <b>${B.n}/${D.cards.length}</b></p>
-          <div class="cr-guide cr-guide-art"><img src="${C.assets.guideRabbit}" alt="" draggable="false"><p class="cr-feedback" role="status" aria-live="polite">${msg || esc(D.hint)}</p></div>
         </section>
-        ${footer("เสร็จสิ้นกิจกรรม", stepDone(1), 'data-cr="finish"')}
+        <div class="cr2-foot cr2-dock">   <!-- guide + feedback ride in the sticky bar, so each placement's feedback is always on screen -->
+          <div class="cr-guide cr-guide-art"><img src="${C.assets.guideRabbit}" alt="" draggable="false"><p class="cr-feedback" role="status" aria-live="polite">${msg || esc(D.control)}</p></div>
+          ${mainBtn("เสร็จสิ้นกิจกรรม", `data-cr="finish" ${stepDone(1) ? "" : "disabled"}`)}
+        </div>
       </div>`;
-    dnd = CrDragDrop($(".cr-panel", root), { scroller: root, onDrop: (id, z) => place(1, id, z) });
+    dnd = CrDragDrop($(".cr-panel", root), { scroller: root, bar: () => $(".cr2-dock", root), onDrop: (id, z) => place(1, id, z) });
   };
 
   const renderStep2 = (msg) => {
@@ -5327,8 +5362,8 @@ function CognitiveRestructuringGame(root, api, { replay } = {}) {
 
   const feedbackFor = (step, c, z) => {
     if (step === 1) {
-      const zn = C.step1.zones.find(k => k.id === c.category);   // no per-card explanation: reuse the box definition
-      const t = c.explanation ? `“${esc(c.text)}” — ${esc(c.explanation)}` : `“${esc(c.text)}” — ${esc(zn.title)}: ${esc(zn.sub)}`;
+      const zn = C.step1.zones.find(k => k.id === c.category);   // fallback only: every Step 1 card now has its own explanation
+      const t = c.explanation ? esc(c.explanation) : `“${esc(c.text)}” — ${esc(zn.title)}: ${esc(zn.sub)}`;
       return z === c.category ? t : `${esc(C.step1.reconsider[c.category])}<br><small>${t}</small>`;
     }
     const D = C.step2;
@@ -5363,12 +5398,17 @@ function CognitiveRestructuringGame(root, api, { replay } = {}) {
   const tapCard = (step, id) => {
     const D = step === 1 ? C.step1 : C.step2, st = step === 1 ? S.step1 : S.step2, c = D.cards.find(x => x.id === id);
     if (step === 2) return openInspect(c);                    // evidence: enlarged view + place buttons
+    if (st.placements[id]) {                                   // a placed card is already right: show why, don't select it
+      selected = null;
+      root.querySelectorAll(".cr-panel [data-card]").forEach(b => b.setAttribute("aria-pressed", "false"));
+      $(".cr-panel", root).classList.remove("has-selection");
+      $(".cr-feedback", root).innerHTML = feedbackFor(1, c, st.placements[id]);
+      return;
+    }
     selected = selected === id ? null : id;
     root.querySelectorAll(".cr-panel [data-card]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.card === selected)));
     $(".cr-panel", root).classList.toggle("has-selection", !!selected);
-    $(".cr-feedback", root).innerHTML = selected
-      ? (st.placements[id] ? `“${esc(c.text)}” — ${esc(c.explanation)}<br><small>แตะอีกช่องเพื่อย้ายการ์ดได้</small>` : `เลือก “${esc(c.text)}” แล้ว แตะช่องที่คิดว่าเหมาะสมได้เลย`)
-      : esc(D.hint);
+    $(".cr-feedback", root).innerHTML = selected ? `เลือก “${esc(c.text)}” แล้ว แตะช่องที่คิดว่าเหมาะสมได้เลย` : esc(D.control || D.hint);
   };
 
   /* ---------- Step 2: enlarged evidence view (also the tap / keyboard way to place) ---------- */
