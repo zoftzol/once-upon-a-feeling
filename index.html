@@ -937,6 +937,39 @@ button.tarot-tile:active{transform:scale(.95)}
   .bb-screen[data-screen="play"]{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 }
 
+/* Box Breathing — Batch 02: "?" help button, instruction popup (static tube illustration), one-cycle completion popup */
+.bb-help-btn{right:54px;font-family:var(--font-display);font-weight:700;font-size:1.3rem;line-height:1}
+.bb-help-card{max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain;gap:10px;padding:18px 16px}
+.bb-help-card .bb-h2{font-size:clamp(1.1rem, 5.4cqw, 1.3rem);padding:6px 22px}
+.bb-help-card .bb-say-tut{justify-content:center}
+.bb-help-card .bb-rabbit-tut{width:min(24cqw, 92px, 12vh)}
+.bb-help-card .bb-bubble{font-family:var(--font-display);font-weight:600;font-size:.92rem;text-wrap:balance}
+.bb-help-card .bb-tut{gap:16px}
+.bb-help-card .bb-tut-wrap{height:min(190px, 26vh)}
+.bb-help-card .bb-legend{gap:8px}
+.bb-help-card .bb-legend li{font-size:.84rem}
+.bb-help-card .bb-legend b{font-size:.96rem}
+.bb-help-card .bb-safe{font-size:.78rem}
+.bb-tube.is-static{cursor:default;pointer-events:none}
+.bb-tube.is-static .bb-fill{height:38px}
+.bb-tube.is-static .bb-knob{cursor:default}
+.bb-done-card{gap:12px;padding:24px 18px 20px}
+.bb-done-card .bb-ribbon{padding:10px 22px;font-size:clamp(1.15rem, 6cqw, 1.5rem);white-space:nowrap}
+.bb-done-card .bb-rabbit-paint2{margin:0}
+.bb-help-card [data-bb=helpOk]{position:sticky;bottom:0;flex:none}   /* the confirm button never scrolls out of reach */
+@media (max-height: 640px){
+  .bb-help-card{gap:6px;padding:14px 12px}
+  .bb-help-card .bb-h2{font-size:1.05rem;padding:4px 18px}
+  .bb-help-card .bb-rabbit-tut{width:min(20cqw, 70px)}
+  .bb-help-card .bb-bubble{font-size:.84rem;padding:6px 10px}
+  .bb-help-card .bb-tut-wrap{height:min(130px, 22vh)}
+  .bb-help-card .bb-legend{gap:3px}
+  .bb-help-card .bb-legend li{font-size:.78rem;line-height:1.25;padding-block:2px}
+  .bb-help-card .bb-legend b{font-size:.88rem}
+  .bb-help-card .bb-safe{font-size:.72rem;padding:4px 10px}
+  .bb-help-card .bb-btn{min-height:46px}
+}
+
 /* ---------- Activity IV — Grounding 5-4-3-2-1 ---------- */
 .gr{--pmr-ink:#4A2C18;--pmr-cream:#FBF1D6;--pmr-line:#C9A46A;--gr-ink:#4A2C18;--gr-cream:#FFF8E6;--gr-green:#6A9A3E;background:#E7EFC6;container-type:inline-size}
 .gr *,.gr *::before,.gr *::after{box-sizing:border-box}
@@ -3830,13 +3863,15 @@ ActivityModules.timeOut = { render: TimeOutActivity, fullscreen: true };
 
 /* =========================================================
    11. ACTIVITY II — BOX BREATHING (Breathing Tube) interactive learning simulation
-   9 screens: intro → explain → tutorial → play (INHALE → HOLD_TOP → EXHALE → HOLD_BOTTOM) → round 1 done → … → final.
+   Flow: intro → explain (technique) → play (INHALE → HOLD_TOP → EXHALE → HOLD_BOTTOM), one cycle.
+   On the play screen: "วิธีเล่นหลอดหายใจ" help popup (opens on entry, "?" reopens it; the activity is paused while it is open)
+   and, after one full cycle, the "ครบหนึ่งรอบแล้ว!" popup: ลองอีกครั้ง (new cycle) or จบกิจกรรม (complete → card + unlock).
    One state object drives the knob, countdown, square progress dot, rabbit, round indicator and texts.
    The square never advances on its own: drag phases follow the knob, hold phases follow time held in the zone.
    The player is never asked to really breathe or hold their breath; no scores, no failure.
    ========================================================= */
 const BB = {
-  PHASE_S: 4, ROUNDS: 2,
+  PHASE_S: 4,
   art: {
     intro:   { src: "assets/boxbreathing/rabbit-intro.webp",   w: 321, h: 467 },
     explain: { src: "assets/boxbreathing/rabbit-explain.webp", w: 256, h: 274 },
@@ -3857,6 +3892,8 @@ const BB = {
     { id: "HOLD_BOTTOM", icon: "pause", title: "กลั้นหายใจ",  text: "ค้างหมุดไว้ด้านล่าง\nสัก 4 วินาที",      side: "bottom", ok: "ค้างไว้อีกนิด", away: "แตะค้างหมุดไว้ที่ด้านล่างอีกครั้งนะ" },
   ],
   SAFE: "หายใจตามปกติได้เลย ไม่ต้องกลั้นหายใจจริง หยุดพักได้ทุกเมื่อ",
+  HELP_ROLE: "มาช่วยเจ้ากระต่ายกำหนดจังหวะการหายใจกันเถอะ!",   // the player helps the rabbit (not a personal practice)
+  DONE: "ครบหนึ่งรอบแล้ว!",
   // physics (positions are 0 = bottom … 1 = top of the tube; seconds)
   phys: { K: 70, C: 15, Krel: 26, Crel: 10, gUp: -0.9, gDown: -0.45, vmaxPhase: 0.265, vmaxFree: 0.9, dripUp: 0.06, dripDown: 0.04, dripHold: 0.035,
           zoneTop: 0.9, zoneBottom: 0.1, kbSpeed: 0.27 },
@@ -3975,7 +4012,7 @@ function bbBindTube(tube, knob, T, { locked = () => false, onDrop = () => {} } =
 
 function BoxBreathingGame(root, api, { replay } = {}) {
   const S = {   // single source of truth
-    screen: "intro", currentRound: 1, phaseIndex: 0, phaseProgress: 0, holdElapsedTime: 0,
+    screen: "intro", helpOpen: false, helpOnEnter: false, phaseIndex: 0, phaseProgress: 0, holdElapsedTime: 0,
     knobPosition: 0, targetPosition: 0, knobVelocity: 0, isDragging: false, dragOffset: 0, releaseFloor: 0,
     isPaused: false, isCompleted: false, kbDir: 0, lowFx: matchMedia("(prefers-reduced-motion: reduce)").matches,
   };
@@ -3990,7 +4027,7 @@ function BoxBreathingGame(root, api, { replay } = {}) {
   const img = (k, cls, alt = "") => { const a = BB.art[k]; return `<img class="${cls}" src="${a.src}" width="${a.w}" height="${a.h}" alt="${esc(alt)}">`; };
   const btn = (act, text, cls = "") => `<button class="bb-btn ${cls}" data-bb="${act}">${text} ${cls.includes("ghost") ? "" : ICON.chevron}</button>`;
 
-  /* ---------- Screen 1–3 ---------- */
+  /* ---------- Screens 1–2 ---------- */
   const screens = {
     intro: () => shell(`
       <div class="bb-col bb-intro">
@@ -4009,50 +4046,15 @@ function BoxBreathingGame(root, api, { replay } = {}) {
           ${img("sit2", "bb-rabbit bb-rabbit-explain", "กระต่ายนั่งหลับตาอย่างสงบ")}
           <p class="bb-bubble">ต่อไป เราจะลองใช้<br><b>“หลอดหายใจ”</b> กัน!<br>เลื่อนหมุดขึ้น–ลง<br>ตามจังหวะนี้เลย</p>
         </div>
-        ${btn("toTutorial", "ลองทำพร้อมกันเลย")}
+        ${btn("toPlay", "ลองทำพร้อมกันเลย")}
       </div>`),
-    tutorial: () => shell(`
-      <div class="bb-col bb-tutorial">
-        <h1 class="bb-h2 bb-h2-pill">วิธีเล่นหลอดหายใจ</h1>
-        <div class="bb-tut">
-          <div class="bb-tut-wrap">${bbTubeHTML("bb-tube-tut")}<span class="bb-tut-up" aria-hidden="true">${BB_ICON.up}</span><span class="bb-tut-down" aria-hidden="true">${BB_ICON.down}</span></div>
-          <ol class="bb-legend">
-            <li data-i="0"><span class="bb-li-ico">${BB_ICON.up}</span><span><b>เลื่อนขึ้น</b>ตอนหายใจเข้า</span></li>
-            <li data-i="1"><span class="bb-li-ico is-pause">${BB_ICON.pauseBtn}</span><span><b>ค้างไว้</b>ตอนกลั้นหายใจ (ด้านบน)</span></li>
-            <li data-i="2"><span class="bb-li-ico">${BB_ICON.down}</span><span><b>เลื่อนลง</b>ตอนหายใจออก</span></li>
-            <li data-i="3"><span class="bb-li-ico is-pause">${BB_ICON.pauseBtn}</span><span><b>ค้างไว้</b>ตอนกลั้นหายใจ (ด้านล่าง)</span></li>
-          </ol>
-        </div>
-        <div class="bb-say bb-say-tut">
-          ${img("breathing", "bb-rabbit bb-rabbit-tut", "กระต่ายนั่งหลับตาค่อย ๆ หายใจออก")}
-          <p class="bb-fb bb-tut-fb bb-bubble bb-bubble-hint" aria-live="polite">ลองแตะหมุดหน้ากระต่าย แล้วเลื่อนขึ้นดูนะ</p>
-        </div>
-        <p class="sr-only" id="bb-kbhelp">ใช้ลูกศรขึ้นหรือลงค้างไว้เพื่อเลื่อนหมุด กด Space ค้างไว้เพื่อค้างหมุด</p>
-        <p class="bb-safe">${BB.SAFE}</p>
-        ${btn("toPlay", "เข้าใจแล้ว เริ่มฝึกเลย")}
-      </div>`),
-    round: () => shell(`
-      <div class="bb-col bb-done">
-        <h1 class="bb-ribbon">รอบที่ 1 เสร็จแล้ว!</h1>
-        ${img("paint", "bb-rabbit bb-rabbit-paint", "กระต่ายใส่หมวกเบเร่ต์ ถือพู่กันและจานสียิ้มอย่างมีความสุข")}
-        <div class="bb-card"><b>เยี่ยมมาก!</b>จังหวะการหายใจดีมากเลย<br>พร้อมลองรอบถัดไปไหม?</div>
-        ${btn("nextRound", "ทำรอบที่ 2 ต่อ")}
-        <button class="bb-btn bb-ghost" data-bb="retryRound">${BB_ICON.retry} ลองอีกครั้ง</button>
-      </div>`, { label: "ออกจากกิจกรรม กลับสู่แผนที่" }),
-    final: () => shell(`
-      <div class="bb-col bb-done">
-        <h1 class="bb-ribbon">เสร็จแล้ว!</h1>
-        ${img("paint2", "bb-rabbit bb-rabbit-paint2", "กระต่ายใส่หมวกเบเร่ต์ หลับตายิ้ม ถือพู่กันและจานสี")}
-        <div class="bb-card is-green">ตอนนี้เราลองใช้<br>Box Breathing ครบ 2 รอบแล้ว<br>เมื่อรู้สึกโกรธหรือตึงเครียด<br>ลองใช้การหายใจแบบนี้<br>ช่วยให้ใจสงบลงได้นะ!</div>
-        ${btn("finish", replay ? "กลับสู่แผนที่" : "เข้าใจแล้ว")}
-      </div>`, { label: "ออกจากกิจกรรม กลับสู่แผนที่" }),
   };
 
   /* ---------- Screens 4–7: gameplay ---------- */
   const playHTML = () => shell(`
     <div class="bb-play">
       <div class="bb-hd">
-        <div class="bb-round" aria-live="polite"><span>รอบ ${S.currentRound} / ${BB.ROUNDS}</span><span class="bb-dots">${Array.from({ length: BB.ROUNDS }, (_, i) => `<i class="${i < S.currentRound ? "on" : ""}"></i>`).join("")}</span></div>
+        <button class="bb-pause bb-help-btn" data-bb="help" aria-label="วิธีเล่นหลอดหายใจ" aria-haspopup="dialog">?</button>
         <button class="bb-pause" data-bb="pause" aria-label="หยุดพัก">${BB_ICON.pauseBtn}</button>
       </div>
       <h1 class="bb-phase"><span class="bb-phase-ico"></span><span class="bb-phase-title"></span></h1>
@@ -4077,7 +4079,38 @@ function BoxBreathingGame(root, api, { replay } = {}) {
           <button class="bb-link" data-bb="skip">ข้ามกิจกรรม กลับสู่แผนที่</button>
         </div>
       </div>
-    </div>`, { label: "ย้อนกลับไปหน้าวิธีเล่น" });
+      <div class="bb-menu bb-help" hidden role="dialog" aria-modal="true" aria-labelledby="bb-help-t">
+        <div class="bb-menu-card bb-help-card">
+          <h2 class="bb-h2 bb-h2-pill" id="bb-help-t">วิธีเล่นหลอดหายใจ</h2>
+          <div class="bb-say bb-say-tut">
+            ${img("breathing", "bb-rabbit bb-rabbit-tut", "กระต่ายนั่งหลับตาค่อย ๆ หายใจออก")}
+            <p class="bb-bubble bb-bubble-hint">${esc(BB.HELP_ROLE)}</p>
+          </div>
+          <div class="bb-tut">
+            <div class="bb-tut-wrap" aria-hidden="true">
+              <div class="bb-tube bb-tube-tut is-static"><span class="bb-fill"></span><span class="bb-knob"><span class="bb-knob-ring"></span><img class="bb-knob-img" src="${BB.art.knob.src}" width="${BB.art.knob.w}" height="${BB.art.knob.h}" alt=""></span></div>
+              <span class="bb-tut-up">${BB_ICON.up}</span><span class="bb-tut-down">${BB_ICON.down}</span>
+            </div>
+            <ol class="bb-legend">
+              <li><span class="bb-li-ico">${BB_ICON.up}</span><span><b>เลื่อนขึ้น</b>ตอนหายใจเข้า</span></li>
+              <li><span class="bb-li-ico is-pause">${BB_ICON.pauseBtn}</span><span><b>ค้างไว้</b>ตอนกลั้นหายใจ <span class="nobr">(ด้านบน)</span></span></li>
+              <li><span class="bb-li-ico">${BB_ICON.down}</span><span><b>เลื่อนลง</b>ตอนหายใจออก</span></li>
+              <li><span class="bb-li-ico is-pause">${BB_ICON.pauseBtn}</span><span><b>ค้างไว้</b>ตอนกลั้นหายใจ <span class="nobr">(ด้านล่าง)</span></span></li>
+            </ol>
+          </div>
+          <p class="bb-safe">${BB.SAFE}</p>
+          <button class="bb-btn" data-bb="helpOk">เข้าใจแล้ว!</button>
+        </div>
+      </div>
+      <div class="bb-menu bb-donepop" hidden role="dialog" aria-modal="true" aria-labelledby="bb-done-t">
+        <div class="bb-menu-card bb-done-card">
+          <h2 class="bb-ribbon" id="bb-done-t">${esc(BB.DONE)}</h2>
+          ${img("paint2", "bb-rabbit bb-rabbit-paint2", "กระต่ายใส่หมวกเบเร่ต์ หลับตายิ้ม ถือพู่กันและจานสี")}
+          <button class="bb-btn" data-bb="finish">จบกิจกรรม ${ICON.chevron}</button>
+          <button class="bb-btn bb-ghost" data-bb="again">${BB_ICON.retry} ลองอีกครั้ง</button>
+        </div>
+      </div>
+    </div>`, { label: "ย้อนกลับไปหน้าอธิบายเทคนิค" });
 
   const $q = (s) => root.querySelector(s);
   const render = (screen) => {
@@ -4086,13 +4119,12 @@ function BoxBreathingGame(root, api, { replay } = {}) {
     root.innerHTML = screen === "play" ? playHTML() : screens[screen]();
     root.scrollTop = 0;
     if (screen === "play") setupPlay();
-    if (screen === "tutorial") setupTutorial();
     const f = root.querySelector(screen === "play" ? ".bb-knob" : ".bb-btn"); f && f.focus({ preventScroll: true });
   };
 
   /* ---------- BreathingTube + DraggableKnob ---------- */
   const resetRound = () => {
-    Object.assign(S, { phaseIndex: 0, phaseProgress: 0, holdElapsedTime: 0, knobPosition: 0, targetPosition: 0, knobVelocity: 0, isDragging: false, kbDir: 0, isPaused: false });
+    Object.assign(S, { phaseIndex: 0, phaseProgress: 0, holdElapsedTime: 0, knobPosition: 0, targetPosition: 0, knobVelocity: 0, isDragging: false, kbDir: 0, isPaused: false, isCompleted: false, helpOpen: false });
     lastFeedback = ""; lastCount = -1;
   };
   let tubeCtl = null;
@@ -4101,45 +4133,9 @@ function BoxBreathingGame(root, api, { replay } = {}) {
     tubeCtl = bbBindTube(tube, knob, S, { locked: () => S.isPaused, onDrop: () => bbRelease(S, BB.phases[S.phaseIndex].id, S.lowFx) });
     tubeRO = new ResizeObserver(() => { tubeCtl.measure(); paint(); }); tubeRO.observe(tube); tubeCtl.measure();
     enterPhase(S.phaseIndex); paint(); startLoop();
+    if (S.helpOnEnter) { S.helpOnEnter = false; setHelp(true); }   // entering from the explain screen: instructions first, timer waits
   };
   const clamp01 = bbClamp01;
-
-  /* ---------- Screen 3: free practice with the real tube (counts for nothing) ---------- */
-  const setupTutorial = () => {
-    const T = { knobPosition: 0, targetPosition: 0, knobVelocity: 0, isDragging: false, kbDir: 0, dragOffset: 0, releaseFloor: 0 };
-    const tube = $q(".bb-tube"), knob = $q(".bb-knob"), fb = $q(".bb-tut-fb"), items = root.querySelectorAll(".bb-legend li");
-    let mode = "IDLE", held = 0, said = "";
-    const ctl = bbBindTube(tube, knob, T, { onDrop: () => bbRelease(T, mode === "HOLD_TOP" ? "HOLD_TOP" : mode === "EXHALE" ? "EXHALE" : "INHALE", S.lowFx) });
-    tubeRO = new ResizeObserver(() => { ctl.measure(); ctl.paint(); }); tubeRO.observe(tube); ctl.measure(); ctl.paint();
-    const say = (t) => { if (t !== said) { said = t; fb.textContent = t; } };
-    const loopT = (now) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const P = BB.phys, y = T.knobPosition, d = T.targetPosition - y;
-      // which of the 4 actions is the player doing right now? (same physics mode as the real game)
-      let next = "IDLE";   // zones first: a held knob near the end counts as holding even if the finger is past the end
-      if (T.isDragging && y >= P.zoneTop && T.targetPosition >= P.zoneTop) next = "HOLD_TOP";
-      else if (T.isDragging && y <= P.zoneBottom && T.targetPosition <= P.zoneBottom) next = "HOLD_BOTTOM";
-      else if (T.isDragging && d > 0.012) next = "INHALE";
-      else if (T.isDragging && d < -0.012) next = "EXHALE";
-      else if (T.isDragging) next = mode === "INHALE" || mode === "EXHALE" ? mode : "IDLE";
-      if (next !== mode) { if (!next.startsWith("HOLD")) held = 0; if (next.startsWith("HOLD") && mode !== next) held = 0; mode = next; }
-      bbPhysicsStep(T, dt, mode === "IDLE" ? "FREE" : mode, S.lowFx);
-      if (mode.startsWith("HOLD")) held = Math.min(BB.PHASE_S, held + dt);
-      const i = { INHALE: 0, HOLD_TOP: 1, EXHALE: 2, HOLD_BOTTOM: 3 }[mode];
-      items.forEach(li => li.classList.toggle("is-now", +li.dataset.i === i));
-      tube.dataset.zone = mode === "HOLD_TOP" ? "top" : mode === "HOLD_BOTTOM" ? "bottom" : "";
-      tube.style.setProperty("--hold", (held / BB.PHASE_S).toFixed(3));
-      const left = Math.ceil(BB.PHASE_S - held - 1e-6);
-      if (mode === "INHALE") say("เลื่อนขึ้น = หายใจเข้า");
-      else if (mode === "EXHALE") say("เลื่อนลง = หายใจออก");
-      else if (mode === "HOLD_TOP") say(left > 0 ? `ค้างไว้ด้านบน = กลั้นหายใจ… ${left}` : "ครบ 4 วินาทีแล้ว! ลองเลื่อนลงต่อได้เลย");
-      else if (mode === "HOLD_BOTTOM") say(left > 0 ? `ค้างไว้ด้านล่าง = กลั้นหายใจ… ${left}` : "ครบแล้ว! ลองซ้ำได้ตามใจ หรือกดเริ่มฝึกได้เลย");
-      else if (!T.isDragging && said === "") say("ลองแตะหมุดหน้ากระต่าย แล้วเลื่อนขึ้นดูนะ");
-      ctl.paint();
-      if (S.screen === "tutorial") raf = requestAnimationFrame(loopT);
-    };
-    last = performance.now(); raf = requestAnimationFrame(loopT);
-  };
 
   /* ---------- state machine ---------- */
   const enterPhase = (i) => {
@@ -4152,7 +4148,7 @@ function BoxBreathingGame(root, api, { replay } = {}) {
     $q(".bb-dir").innerHTML = ph.icon === "pause" ? "" : BB_ICON[ph.icon];
     root.querySelectorAll(".bb-sq-side, .bb-sq-lbl").forEach(el => el.classList.toggle("is-now", el.dataset.side === ph.side));
     $q(".bb-tube").dataset.zone = ph.id === "HOLD_TOP" ? "top" : ph.id === "HOLD_BOTTOM" ? "bottom" : "";
-    feedback(i === 0 && S.currentRound === 1 ? "กดหมุดค้างไว้ แล้วค่อย ๆ เลื่อนขึ้น" : ph.ok);
+    feedback(i === 0 ? "กดหมุดค้างไว้ แล้วค่อย ๆ เลื่อนขึ้น" : ph.ok);
   };
   const feedback = (t) => { if (t !== lastFeedback) { lastFeedback = t; const f = $q(".bb-fb"); if (f) f.textContent = t; } };
   const glow = () => { const k = $q(".bb-knob"); if (!k) return; k.classList.remove("is-done"); void k.offsetWidth; k.classList.add("is-done"); };
@@ -4182,10 +4178,14 @@ function BoxBreathingGame(root, api, { replay } = {}) {
       }
     }
   };
+  // one full cycle = done: show the "ครบหนึ่งรอบแล้ว!" popup (nothing is saved until จบกิจกรรม)
   const roundDone = () => {
-    stopLoop(); S.isDragging = false;
-    if (S.currentRound < BB.ROUNDS) { feedback("เยี่ยมเลย ครบหนึ่งรอบแล้ว"); setTimeout(() => S.screen === "play" && render("round"), 500); }
-    else { S.isCompleted = true; setTimeout(() => S.screen === "play" && render("final"), 500); }
+    stopLoop(); S.isDragging = false; S.kbDir = 0; S.isCompleted = true;
+    feedback("เยี่ยมเลย ครบหนึ่งรอบแล้ว");
+    setTimeout(() => {
+      const m = $q(".bb-donepop"); if (S.screen !== "play" || !m || !S.isCompleted) return;
+      m.hidden = false; $q(".bb-play").classList.add("is-paused"); $q("[data-bb=finish]").focus({ preventScroll: true });
+    }, 500);
   };
 
   /* ---------- presentation (reads state only) ---------- */
@@ -4222,28 +4222,39 @@ function BoxBreathingGame(root, api, { replay } = {}) {
     m.hidden = !p; $q(".bb-play").classList.toggle("is-paused", p);
     if (p) $q("[data-bb=resume]").focus({ preventScroll: true }); else $q(".bb-knob").focus({ preventScroll: true });
   };
-  const onVis = () => { if (document.hidden && S.screen === "play" && !S.isPaused) setPaused(true); };
+  // instruction popup: same pause as the menu (timer + tube frozen); the current phase and progress are kept
+  const setHelp = (open) => {
+    const m = $q(".bb-help"); if (!m) return;
+    S.helpOpen = open; S.isPaused = open; S.isDragging = false; S.kbDir = 0; S.knobVelocity = 0; S.targetPosition = S.knobPosition;
+    m.hidden = !open; $q(".bb-play").classList.toggle("is-paused", open);
+    if (open) { m.querySelector(".bb-help-card").scrollTop = 0; $q("[data-bb=helpOk]").focus({ preventScroll: true }); }
+    else $q(".bb-knob").focus({ preventScroll: true });
+  };
+  const onVis = () => { if (document.hidden && S.screen === "play" && !S.isPaused && !S.isCompleted) setPaused(true); };
   document.addEventListener("visibilitychange", onVis);
 
   root.addEventListener("change", (e) => { if (e.target.id === "bb-lowfx") S.lowFx = e.target.checked; });
-  root.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.screen === "play") { e.preventDefault(); setPaused(!S.isPaused); } });
+  root.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || S.screen !== "play" || S.isCompleted) return;
+    e.preventDefault(); if (S.helpOpen) setHelp(false); else setPaused(!S.isPaused);
+  });
   root.addEventListener("click", (e) => {
     const b = e.target.closest("[data-bb]"); if (!b) return;
     const a = b.dataset.bb;
     if (a === "back") {
-      const prev = { intro: null, explain: "intro", tutorial: "explain", play: "tutorial", round: null, final: null }[S.screen];
+      const prev = { intro: null, explain: "intro", play: "explain" }[S.screen];
       return prev ? render(prev) : api.exit();
     }
     if (a === "toExplain") render("explain");
-    if (a === "toTutorial") render("tutorial");
-    if (a === "toPlay") { S.currentRound = 1; resetRound(); render("play"); }
+    if (a === "toPlay") { resetRound(); S.helpOnEnter = true; render("play"); }
+    if (a === "help" && !S.isCompleted) { $q(".bb-menu").hidden = true; setHelp(true); }   // from the pause menu too: help replaces it
+    if (a === "helpOk") setHelp(false);
     if (a === "pause") setPaused(true);
     if (a === "resume") setPaused(false);
     if (a === "restart") { resetRound(); render("play"); }
     if (a === "skip") api.exit();                                  // leaving never completes the activity
-    if (a === "nextRound") { S.currentRound = 2; resetRound(); render("play"); }
-    if (a === "retryRound") { resetRound(); render("play"); }      // redo the current (first) round
-    if (a === "finish") api.complete();                            // only after 2 rounds → completed + sticker II + tarot II
+    if (a === "again") { resetRound(); render("play"); }          // voluntary repeat: a fresh cycle, nothing saved
+    if (a === "finish" && S.isCompleted) api.complete();          // after one full cycle → completed + sticker II + tarot II (once; a replay never re-awards)
   });
 
   render("intro");
