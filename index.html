@@ -994,8 +994,9 @@ button.tarot-tile:active{transform:scale(.95)}
 .gr-titlebox{flex:1;min-width:0;margin-right:52px;padding:5px 12px;border-radius:18px;background:rgba(255,248,230,.94);box-shadow:inset 0 0 0 2px #E2CC9A, 0 2px 6px rgba(80,60,20,.14);text-align:center}
 .gr-title{margin:0;font-family:var(--font-display);font-weight:700;font-size:clamp(1.05rem, 5cqw, 1.25rem);line-height:1.25;color:var(--gr-ink)}
 .gr-eye{margin-right:4px}
-.gr-hint{margin:0;align-self:center;padding:3px 12px;border-radius:999px;background:rgba(255,248,230,.85);font-size:.85rem;color:#6A5644;text-align:center}
-@media (max-height:700px){.gr-hint{display:none}}
+.gr-hint{flex:none;margin:0;align-self:center;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 14px 5px;border-radius:16px;background:rgba(255,248,230,.88);font-size:.85rem;line-height:1.35;color:#6A5644;text-align:center;text-wrap:balance}
+.gr-q{font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--gr-ink)}
+@media (max-height:700px){.gr-hint{padding:2px 12px 3px;font-size:.78rem;line-height:1.3}.gr-q{font-size:.9rem}}
 .gr-count{display:inline-block;margin-top:2px;padding:1px 10px;border-radius:999px;background:#E3EEF9;
   font-family:var(--font-display);font-weight:700;font-size:.85rem;color:#2E5E9C;font-variant-numeric:tabular-nums;line-height:1.35}
 .gr-count.is-done{background:#E4EFCB;color:#4F6B25}
@@ -1043,17 +1044,17 @@ button.tarot-tile:active{transform:scale(.95)}
 .gr-pend-no{font-family:var(--font-display);font-weight:600;color:#2E5E9C}
 .gr-link{min-height:40px;font-size:.9rem;color:#9A6458;text-decoration:underline;text-underline-offset:3px}
 /* hearing step */
-.gr-hear{position:relative;min-height:100%;display:flex;flex-direction:column;gap:8px;background:linear-gradient(#EAF2D3,#F6F0D8);
+.gr-hear{position:relative;min-height:100%;height:100%;display:flex;flex-direction:column;gap:8px;background:linear-gradient(#EAF2D3,#F6F0D8);
   padding:calc(10px + env(safe-area-inset-top,0px)) max(12px, env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(12px, env(safe-area-inset-left,0px))}
-.gr-hstage{position:relative;flex:1 0 auto;height:clamp(260px, 40vh, 420px);border-radius:20px;background-size:cover;background-position:50% 62%;overflow:hidden;
+.gr-hstage{position:relative;flex:1 1 0;min-height:200px;max-height:420px;border-radius:20px;background-size:cover;background-position:50% 62%;overflow:hidden;
   box-shadow:inset 0 0 0 2px rgba(255,248,230,.7), 0 6px 16px -8px rgba(60,50,20,.4);display:flex;flex-direction:column}
-.gr-bubbles{list-style:none;margin:0;padding:10px 10px 4px;position:relative;z-index:2;flex:none;display:flex;flex-direction:column;gap:9px}
+.gr-bubbles{list-style:none;margin:0;padding:10px 10px 4px;position:relative;z-index:2;flex:none;display:flex;flex-wrap:wrap;align-items:flex-start;gap:9px 8px}   /* rows: short answers sit side by side, so 3 answers take ≤ 2 rows */
 .gr-bubbles:empty{padding:0}
 .gr-bubble{position:relative;display:flex;align-items:center;gap:6px;max-width:78%;padding:7px 8px 7px 14px;border-radius:20px;
   border:1.5px solid #9C7B5E;box-shadow:0 4px 10px -4px rgba(80,60,30,.35);font-family:var(--font-display);font-weight:600;font-size:clamp(.92rem, 4.2cqw, 1.02rem);color:var(--gr-ink)}
-.gr-bubble.c0{align-self:flex-start;background:#FFF8E6}
-.gr-bubble.c1{align-self:flex-end;background:#FCE3E1}
-.gr-bubble.c2{align-self:flex-start;margin-left:12%;background:#E6F2D5}
+.gr-bubble.c0{margin-right:auto;background:#FFF8E6}
+.gr-bubble.c1{margin-left:auto;background:#FCE3E1}
+.gr-bubble.c2{margin-left:12%;margin-right:auto;background:#E6F2D5}
 .gr-bubble::after{content:"";position:absolute;bottom:-7px;left:22px;width:12px;height:12px;background:inherit;border-right:1.5px solid #9C7B5E;border-bottom:1.5px solid #9C7B5E;transform:rotate(45deg)}
 .gr-bubble.c1::after{left:auto;right:22px}
 .gr-bubble::before{content:"✦";position:absolute;top:-9px;right:10px;font-size:.8rem;color:#E8B93E}
@@ -1065,9 +1066,16 @@ button.tarot-tile:active{transform:scale(.95)}
 .gr-bact button{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#8A6A4C;font-size:1.15rem;line-height:1;background:rgba(255,255,255,.6)}
 .gr-bact svg{width:15px;height:15px}
 /* bubbles stack on top, the rabbit takes the remaining height below them: they can never overlap its ears */
-.gr-listen{position:relative;z-index:1;flex:1 1 0;min-height:80px;display:flex;justify-content:center;align-items:flex-end;padding-bottom:4px;filter:drop-shadow(0 4px 6px rgba(60,50,20,.25))}
+.gr-listen{position:relative;z-index:1;flex:1 1 0;min-height:max(84px, 42%);display:flex;justify-content:center;align-items:flex-end;padding-bottom:4px;filter:drop-shadow(0 4px 6px rgba(60,50,20,.25))}
 .gr-listen .tf-anim{height:100%;max-height:230px;width:auto;max-width:90%}
 .gr-hstage .gr-toast{z-index:5}
+.gr-amsg{position:relative;flex:none}   /* hearing: toasts sit on the status line between the player and the input, never over the rabbit */
+.gr-amsg .gr-toast{bottom:auto;top:50%;transform:translate(-50%,-50%) scale(.94)}
+.gr-amsg .gr-toast.is-on{transform:translate(-50%,-50%)}
+@media (max-width:380px){.gr-bubble{max-width:100%;gap:3px;padding:4px 4px 4px 10px;font-size:.86rem}.gr-bact button{width:24px;height:24px;font-size:1rem}.gr-bact svg{width:13px;height:13px}}
+/* short screens: a little less chrome around the stage, so the stage (rabbit) keeps its room and ต่อไป stays on screen */
+@media (max-height:700px){.gr-hear{gap:6px}.gr-hstage{min-height:150px}.gr-player{padding:3px 12px 3px 4px}.gr-play,.gr-mute{width:40px;height:40px}.gr-vol{height:36px}
+  .gr-input{padding:3px 3px 3px 14px}.gr-add{width:38px;height:38px}.gr-hear .gr-next{min-height:44px}.gr-bubbles{padding:8px 8px 2px;gap:7px 6px}}
 .gr-player{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;background:#FFF8E6;box-shadow:inset 0 0 0 2px #E2CC9A, 0 2px 6px rgba(80,60,20,.12)}
 .gr-play,.gr-mute{position:relative;flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:#6B4A2E;transition:transform .12s}
 .gr-play{background:#FBE7A5;box-shadow:0 3px 0 #D9B860}
@@ -1197,6 +1205,10 @@ button.tarot-tile:active{transform:scale(.95)}
 .gr-feel::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:#FFF8E6;box-shadow:2px 2px 0 0 #F0CF78}
 .gr-feel.is-in{animation:gr-feel-in .32s cubic-bezier(.3,1.3,.5,1)}
 @keyframes gr-feel-in{from{opacity:0;transform:translate(-50%,-100%) translateY(8px) scale(.9)}}
+.gr-feel.is-below{transform:translate(-50%,0)}
+.gr-feel.is-below::after{bottom:auto;top:-7px;box-shadow:-2px -2px 0 0 #F0CF78}
+.gr-feel.is-below.is-in{animation-name:gr-feel-in-below}
+@keyframes gr-feel-in-below{from{opacity:0;transform:translate(-50%,0) translateY(-8px) scale(.9)}}
 @media (prefers-reduced-motion: reduce){.gr-hand img,.gr-hands.is-enter .gr-hand,.gr-feel.is-in{animation:none!important}}
 @media (prefers-reduced-motion: reduce){.gr-lens,.gr-tag{transition:none}.gr-spot.is-picked .gr-lens{transform:scale(1.12)}}
 
@@ -3699,7 +3711,7 @@ const TO_SCREENS = {   // hit areas in % of the screen artwork (335 × 724)
             { id: "tree", label: "ไปพักใต้ต้นไม้", x: 6.6, y: 66.3, w: 41.2, h: 22.1 },
             { id: "stream", label: "ไปพักริมลำธาร", x: 52.2, y: 66.3, w: 41.2, h: 22.1 } ] },
   choose: { src: "assets/timeout/choose.webp", w: 335, h: 724,
-    alt: "ระหว่างพัก ให้เจ้ากระต่ายทำอะไรดีนะ ? ตัวเลือก 4 อย่าง",
+    alt: "ระหว่างพัก ให้น้องทำอะไรดีนะ ? ตัวเลือก 4 อย่าง",
     hits: [ { id: "back", label: "ย้อนกลับไปเลือกสถานที่", x: 4.5, y: 2.2, w: 11.9, h: 5.5 },
             { id: "music", label: "ฟังเพลงที่ทำให้สบายใจ", x: 2.4, y: 24.6, w: 46.9, h: 26.2 },
             { id: "drawing", label: "วาดรูปหรือทำอะไรที่ชอบ", x: 50.7, y: 24.6, w: 46.9, h: 26.2 },
@@ -3711,14 +3723,14 @@ const TO_INTRO = {
   title: "Time Out",
   subtitle: "ขอเวลาพัก",
   lines: ["คือการถอยออกจากสถานการณ์", "ที่ทำให้เราโกรธชั่วคราว", "เพื่อให้ร่างกายและจิตใจได้สงบลง"],
-  question: "พาเจ้ากระต่ายไปพักที่ไหนดีนะ\u00a0?",   // \u00a0 keeps "?" on the same line
+  question: "พาน้องไปพักที่ไหนดีนะ?",   // the "ไปพักที่ไหนดีนะ?" phrase span keeps "?" on the same line
 };
 const TO_LEAF = '<svg viewBox="0 0 32 28" aria-hidden="true"><path d="M4 24C5 12 13 5 27 4c-1 13-8 20-21 20z" fill="#9CC06A"/><path d="M5 23C11 16 17 11 24 7" stroke="#6F9443" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M14 13c3 4 3 7 1 11" stroke="#6F9443" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>';
 const TO_SPRIG = '<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 31C10 21 17 12 29 5" stroke="#7DA24E" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M14 18c-6 0-9-4-9-9 6 0 9 4 9 9zM21 11c0-6 4-9 9-9 0 6-4 9-9 9zM20 20c5-3 10-2 12 2-5 3-10 2-12-2z" fill="#A9CB78"/></svg>';
 const TO_FLOWER = '<svg viewBox="0 0 34 34" aria-hidden="true"><g fill="#F8D66A"><circle cx="15" cy="7" r="5"/><circle cx="23" cy="12" r="5"/><circle cx="20" cy="21" r="5"/><circle cx="10" cy="21" r="5"/><circle cx="7" cy="12" r="5"/></g><circle cx="15" cy="15" r="3.6" fill="#F2A33A"/><path d="M24 26c3 0 6 2 8 5-4 1-7 0-8-5z" fill="#A9CB78"/></svg>';
 // Time Out activity-choice text (real HTML; the old screenshot assets/timeout/choose.webp is no longer shown)
 const TO_CHOOSE = {
-  title: "ระหว่างพัก ให้เจ้ากระต่ายทำอะไรดีนะ?",
+  title: "ระหว่างพัก ให้น้องทำอะไรดีนะ?",
   cards: [
     { id: "music",   lines: ["ฟังเพลง", "ที่ทำให้สบายใจ"] },
     { id: "drawing", lines: ["วาดรูป", "หรือทำอะไรที่ชอบ"] },
@@ -3801,7 +3813,7 @@ function TimeOutActivity(root, api, { replay } = {}) {
         </section>
         <div class="toi-slot toi-rabbit has-img" data-slot="rabbit" aria-hidden="true">${toArt("rabbit")}</div>
         <section class="toi-pick" aria-labelledby="toi-q">
-          <h2 class="toi-q" id="toi-q">${TO_LEAF}<span>${phrasesHTML(T.question, ["พาเจ้ากระต่าย", "ไปพักที่ไหนดีนะ\u00a0?"])}</span>${TO_LEAF}</h2>
+          <h2 class="toi-q" id="toi-q">${TO_LEAF}<span>${phrasesHTML(T.question, ["พาน้อง", "ไปพักที่ไหนดีนะ?"])}</span>${TO_LEAF}</h2>
           <div class="toi-opts">
             ${["tree", "stream"].map(id => `<button class="toi-opt" data-to="${id}" aria-label="ไปพัก${esc(TO_PLACES[id].label)}">
                 <span class="toi-slot has-img is-scene" data-slot="${id}" aria-hidden="true">${toArt(id)}</span>
@@ -3818,7 +3830,7 @@ function TimeOutActivity(root, api, { replay } = {}) {
   const renderChoose = () => {   // real-HTML activity choice (labels from TO_CHOOSE); picture areas empty for future art
     root.innerHTML = `<div class="to-intro to-choose" data-screen="choose">
         <div class="to-top to-top-flow"><button class="pmr-back" data-to="back" aria-label="ย้อนกลับไปเลือกสถานที่">${ICON.back}</button>${toSteps(2)}</div>
-        <h1 class="toc-head">${phrasesHTML(TO_CHOOSE.title, ["ระหว่างพัก", "ให้เจ้ากระต่าย", "ทำอะไรดีนะ?"])}</h1>
+        <h1 class="toc-head">${phrasesHTML(TO_CHOOSE.title, ["ระหว่างพัก", "ให้น้อง", "ทำอะไรดีนะ?"])}</h1>
         <div class="toc-grid">
           ${TO_CHOOSE.cards.map(c => `<button class="toc-card" data-to="${c.id}" aria-pressed="${sel.activity === c.id}" aria-label="${esc(TO_ACTIVITIES[c.id].label)}">
               <span class="toi-slot has-img is-icon" data-slot="${c.id}" aria-hidden="true">${toArt(c.id)}</span>
@@ -4301,13 +4313,13 @@ const GR_INTRO = { src: "assets/grounding/intro.webp", w: 819, h: 1920,
 const GR_INTRO_TEXT = {
   title: "5-4-3-2-1", sub: "(Grounding)",
   desc: ["เป็นวิธีที่ช่วยให้เรากลับมารู้สึก", "อยู่กับปัจจุบัน โดยสังเกตสิ่งที่เห็น", "ได้ยิน สัมผัส ได้กลิ่น และรสชาติ", "รอบตัวเรา"],
-  info: ["เราจะค่อย ๆ สังเกตไปด้วยกันนะ", "ใช้เวลาประมาณ 1–2 นาที"],
+  info: ["มาช่วยน้องสังเกตสิ่งรอบตัว", "ผ่านประสาทสัมผัสทั้ง 5 กันเถอะ!"],   // Batch 04: player helps น้อง; the 1–2 min estimate was removed
   button: "เริ่มเลย",
   rabbit: { src: "assets/grounding/intro-rabbit2.webp", w: 640, h: 621, alt: "กระต่ายนั่งหลับตายิ้ม เอียงหน้าอย่างผ่อนคลาย" },   // Rabbit - Sit02 (transparent PNG)
 };
 const GR_STEPS = [
   { id: "see", type: "see", count: 5, title: "5 สิ่งที่มองเห็น", doneLabel: "สิ่งที่เห็นครบแล้ว", doneMsg: "เยี่ยมเลย! มองเห็นครบ 5 อย่างแล้ว",
-    sceneAlt: "ภาพธรรมชาติริมลำธาร มีเมฆและฝูงนกบนฟ้า แนวภูเขา พุ่มไม้เหนือน้ำตก น้ำตก ลูกกวางแอบหลังต้นไม้ ผีเสื้อสีชมพู กบนั่งบนก้อนหิน ดอกไม้สีชมพู ลำธาร กอหญ้า และก้อนหิน", hint: "แตะสิ่งที่มองเห็นในภาพ 5 อย่าง", counter: "สิ่งที่เห็น",
+    sceneAlt: "ภาพธรรมชาติริมลำธาร มีเมฆและฝูงนกบนฟ้า แนวภูเขา พุ่มไม้เหนือน้ำตก น้ำตก ลูกกวางแอบหลังต้นไม้ ผีเสื้อสีชมพู กบนั่งบนก้อนหิน ดอกไม้สีชมพู ลำธาร กอหญ้า และก้อนหิน", question: "น้องมองเห็นอะไรได้บ้างนะ?", hint: "แตะสิ่งที่น้องมองเห็นในภาพ 5 อย่าง", counter: "สิ่งที่เห็น",
     scene: { src: "assets/grounding/see-bg2.webp", w: 1080, h: 1920 },   // Time Out.png (9:16), shown whole: birds at the top → flowers at the bottom
     // hotspots in image pixels: centre + radius (tap tolerance is at least 22 CSS px whatever the scale)
     items: [
@@ -4325,7 +4337,7 @@ const GR_STEPS = [
       { id: "grass",     label: "หญ้า",    x: 925, y: 1680, r: 95 },
       { id: "rock",      label: "ก้อนหิน",  x: 760, y: 1845, r: 110 },
     ] },
-  { id: "touch", type: "touch", count: 4, title: "4 สิ่งที่สัมผัสได้", hint: "ลองเลือกสิ่งที่กระต่ายสามารถสัมผัสได้", counter: "สิ่งที่สัมผัสได้",
+  { id: "touch", type: "touch", count: 4, title: "4 สิ่งที่สัมผัสได้", question: "น้องสัมผัสอะไรได้บ้างนะ?", hint: "ลองเลือกสิ่งที่น้องสามารถสัมผัสได้", counter: "สิ่งที่สัมผัสได้",
     doneLabel: "ครบแล้ว", doneMsg: "เยี่ยมเลย! สัมผัสครบ 4 อย่างแล้ว",
     scene: { src: "assets/grounding/touch-bg3.webp", w: 819, h: 1456, fit: "bottom" },   // Touch 2.png (transparent, over the activity background); fill the width, the empty sky crops away first
     sceneAlt: "มุมปิกนิกบนพื้นหญ้า มีก้อนหินสีเทา หมอนสีชมพู แจกันดินเผา เสื่อลายตาราง ใบไม้ ท่อนไม้ และกอหญ้า",
@@ -4348,29 +4360,30 @@ const GR_STEPS = [
       { id: "grass",  label: "พื้นหญ้า", x: 393, y: 1200, r: 70, feel: "ปลายใบหญ้าจั๊กจี้มือเบา ๆ",   // middle grass tuft below the mat edge
         motion: "pat",   hands: [{ side: "right", x: 398, y: 1215, rot: -10 }] },
     ] },
-  { id: "hear", type: "hear", count: 3, title: "3 สิ่งที่ได้ยิน", hint: "กดฟังเสียง แล้วพิมพ์สิ่งที่ได้ยิน 3 อย่าง", counter: "สิ่งที่ได้ยิน",
+  { id: "hear", type: "hear", count: 3, title: "3 สิ่งที่ได้ยิน", question: "น้องได้ยินเสียงอะไรบ้างนะ?", hint: "กดฟังเสียง แล้วพิมพ์สิ่งที่น้องได้ยิน 3 อย่าง", counter: "สิ่งที่ได้ยิน",
     doneLabel: "ครบแล้ว", doneMsg: "เยี่ยมเลย! ได้ยินครบ 3 อย่างแล้ว",
     bg: "assets/grounding/see-bg.webp",          // same riverside picture as Step 1
     audio: "assets/audio/grounding-hearing-mix-120s.mp3", // 2:00 mix: original nature sound (first 120 s) + frog croaks (looped) + insects (first 120 s); original kept as grounding-hearing.mp3
     rabbit: { frame1: "assets/grounding/listen-1-v2.webp", frame2: "assets/grounding/listen-2-v2.webp", w: 800, h: 1027, frameDuration: 650,   // Rabbit - Listening01 ⇄ 02
               alt: "กระต่ายนั่งหลับตา ขยับหูซ้ายขวาตั้งใจฟังเสียงรอบตัว" },
     maxLen: 80 },
-  { id: "smell", type: "smell", count: 2, title: "2 สิ่งที่ได้กลิ่น", hint: "ลองช่วยกระต่ายสูดกลิ่นรอบตัวกันนะ", counter: "สิ่งที่ได้กลิ่น",
+  { id: "smell", type: "smell", count: 2, title: "2 สิ่งที่ได้กลิ่น", question: "น้องได้กลิ่นอะไรนะ?", hint: "กดค้างเพื่อให้น้องสำรวจกลิ่น", hintOnControl: true, counter: "สิ่งที่ได้กลิ่น",
     doneLabel: "ครบแล้ว", bg: "assets/grounding/see-bg.webp",   // same riverside picture as Step 1
     holdMs: 2000, thinkMs: 1200, frameDuration: 650,
     // Sit(7) waiting · Sit(7) ⇄ Breathing(3) while held · Thinking01 → Thinking02; one shared crop, every frame's seat aligned
     rabbit: { w: 800, h: 826, foundTop: 3 / 826, frames: { sniff1: "assets/grounding/sniff-1-v2.webp", sniff2: "assets/grounding/sniff-2-v2.webp",
                                         think: "assets/grounding/think-1-v2.webp", found: "assets/grounding/think-2-v2.webp" } },
     // fixed order, never random
-    scents: [ { id: "flower", text: "ได้กลิ่นดอกไม้หอม ๆ ด้วย!", icon: "flower" },
-              { id: "soil",   text: "อ๋อ! ได้กลิ่นไอดินด้วยนี่นา!", icon: "leaf" } ] },
-  { id: "taste", type: "taste", count: 1, title: "1 สิ่งที่รับรสได้", hint: "ลองนึกถึงรสชาติที่ยังคงอยู่ในปากนะ", counter: "สิ่งที่รับรสได้",
-    doneLabel: "ครบแล้ว", bg: "assets/grounding/see-bg.webp", guide: "เลื่อนหมุดไปทางขวาเพื่อช่วยกระต่ายนึกถึงรสชาติ",
+    scents: [ { id: "flower", text: "ได้กลิ่นดอกไม้หอม ๆ ด้วย!", icon: "flower", phrases: ["ได้กลิ่นดอกไม้", "หอม ๆ ด้วย!"] },
+              { id: "soil",   text: "อ๋อ! ได้กลิ่นไอดินด้วยนี่นา!", icon: "leaf", phrases: ["ได้กลิ่นไอดิน", "ด้วยนี่นา!"] } ] },
+  { id: "taste", type: "taste", count: 1, title: "1 สิ่งที่รับรสได้", question: "น้องรับรู้รสชาติอะไรนะ?", hint: "เลื่อนหมุดไปทางขวาเพื่อให้น้องสำรวจรสชาติ", hintOnControl: true, counter: "สิ่งที่รับรสได้",
+    doneLabel: "ครบแล้ว", bg: "assets/grounding/see-bg.webp", guide: "เลื่อนหมุดไปทางขวาเพื่อให้น้องสำรวจรสชาติ",
     thinkMs: 1200, thumbLag: 110, rabbitLag: 260,   // ms time-constants: thumb trails the finger a little, the rabbit trails the thumb
     // Taste01 → Taste02 follows the thumb · Thinking01 → Thinking02 at the end; one shared crop, every frame's seat aligned
     rabbit: { w: 800, h: 842, foundTop: 3 / 842, frames: { lick1: "assets/grounding/lick-1-v2.webp", lick2: "assets/grounding/lick-2-v2.webp",
                                         think: "assets/grounding/taste-think-1.webp", found: "assets/grounding/taste-think-2.webp" } },
-    taste: { text: "อ๋อ... ยังรู้สึกได้ถึงรสชาติของแครอทที่กินไปเมื่อตอนกลางวันเลย!", icon: "carrot" } },
+    taste: { text: "อ๋อ... ยังรู้สึกได้ถึงรสชาติของแครอทที่กินไปเมื่อตอนกลางวันเลย!", icon: "carrot",
+             phrases: ["อ๋อ... ยังรู้สึกได้ถึง", "รสชาติของแครอทที่กินไป", "เมื่อตอนกลางวันเลย!"] } },
 ];
 
 function GroundingActivity(root, api) {
@@ -4386,6 +4399,8 @@ function GroundingActivity(root, api) {
           <span class="pp-track"><span class="pp-fill" style="width:${i / (n - 1) * 100}%"></span>${dots}</span>
           <span class="pp-num">${i + 1} / ${n}</span></div>`;
   };
+  // question (bold) + instruction; smell / taste show their instruction on the control instead (no duplicate line)
+  const grHint = (st) => `<p class="gr-hint"><b class="gr-q">${esc(st.question)}</b>${st.hintOnControl ? "" : `<span class="gr-hi">${esc(st.hint)}</span>`}</p>`;
   root.classList.add("gr");
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -4415,7 +4430,7 @@ function GroundingActivity(root, api) {
 ${grProgress()}
         </div>
         <div class="gr-titlebox"><h1 class="gr-title">${esc(st.title)}</h1><span class="gr-count" aria-live="polite"></span></div>
-        <p class="gr-hint">${esc(st.hint)}</p>
+        ${grHint(st)}
         <div class="gr-stage"><div class="gr-scene gr-scene-${st.type}" role="group" aria-label="${esc(st.hint)}">
           <img class="gr-bg" src="${sc.src}" width="${sc.w}" height="${sc.h}" alt="${esc(st.sceneAlt)}">
           ${st.items.map(it => `<button class="gr-spot" data-id="${it.id}" aria-label="${esc(it.label)}" aria-pressed="false"><span class="gr-lens" aria-hidden="true"></span><span class="gr-tag" aria-hidden="true">${esc(it.label)}</span></button>`).join("")}
@@ -4484,10 +4499,16 @@ ${grProgress()}
     layer.className = `gr-hands is-${it.motion} is-${it.hands.length === 1 ? "single" : "two"}`;
     layer.innerHTML = it.hands.map((p, i) => { const tx = (H.tipX && H.tipX[p.side]) ?? .5; return `<span class="gr-hand" style="left:${p.x * k - hw * tx}px;top:${p.y * k + sceneOY - hh}px;width:${hw}px;height:${hh}px;--rot:${p.rot * (H.rotK ?? 1)}deg;--d:${i * -0.18}s;transform-origin:${tx * 100}% 100%">
         <img src="${H[p.side]}" alt="" style="transform-origin:${tx * 100}% 100%"></span>`; }).join("");
-    const topY = Math.max(64, Math.min(...it.hands.map(p => p.y)) * k + sceneOY - hh - 12), cx = Math.max(0.3, Math.min(0.7, it.x / st.scene.w)) * 100;
+    const cx = Math.max(0.3, Math.min(0.7, it.x / st.scene.w)) * 100;
     feel.hidden = false;
-    feel.style.left = `${cx}%`; feel.style.top = `${topY}px`;
     feel.innerHTML = `<b>${esc(it.label)}</b>${esc(it.feel)}`;
+    // above the paws when they leave room; otherwise just below the object, so the bubble never hides the paw animation
+    const fh = feel.offsetHeight, sceneH = $(".gr-scene", root).clientHeight;
+    const pawTop = Math.min(...it.hands.map(p => p.y)) * k + sceneOY - hh, objBottom = (it.y + it.r * 0.8) * k + sceneOY + 10;
+    let topY = pawTop - 12, below = false;
+    if (topY - fh < 4) { if (objBottom + fh + 4 <= sceneH) { topY = objBottom; below = true; } else topY = Math.max(fh + 4, topY); }
+    feel.classList.toggle("is-below", below);
+    feel.style.left = `${cx}%`; feel.style.top = `${topY}px`;
     if (restart) { feel.classList.remove("is-in"); void feel.offsetWidth; feel.classList.add("is-in"); layer.classList.add("is-enter"); }
   };
   const unpick = (id) => {
@@ -4542,11 +4563,10 @@ ${grProgress()}
 ${grProgress()}
         </div>
         <div class="gr-titlebox"><h1 class="gr-title">${esc(st.title)}</h1><span class="gr-count" aria-live="polite"></span></div>
-        <p class="gr-hint">${esc(st.hint)}</p>
+        ${grHint(st)}
         <div class="gr-hstage" style="background-image:url('${st.bg}')">
           <ul class="gr-bubbles" aria-label="สิ่งที่ได้ยิน"></ul>
           <div class="gr-listen"></div>
-          <p class="gr-toast" aria-live="polite"></p>
         </div>
         <div class="gr-player" role="group" aria-label="เครื่องเล่นเสียงธรรมชาติ">
           <button class="gr-play" data-h="play" aria-label="เล่นเสียง" aria-pressed="false">${HICON.play}<span class="gr-wave" aria-hidden="true"><i></i><i></i><i></i></span></button>
@@ -4554,7 +4574,7 @@ ${grProgress()}
           <input class="gr-vol" id="gr-vol" type="range" min="0" max="100" step="1" aria-label="ปรับระดับเสียง">
           <output class="gr-volpct" for="gr-vol"></output>
         </div>
-        <p class="gr-astatus" aria-live="polite"></p>
+        <div class="gr-amsg"><p class="gr-astatus" aria-live="polite"></p><p class="gr-toast" aria-live="polite"></p></div>
         <form class="gr-input" novalidate>
           <label class="sr-only" for="gr-ans">สิ่งที่ได้ยิน</label>
           <input id="gr-ans" type="text" maxlength="${st.maxLen}" autocomplete="off" enterkeyhint="done" placeholder="ได้ยินเสียงอะไรบ้างนะ?">
@@ -4680,7 +4700,7 @@ ${grProgress()}
 ${grProgress()}
         </div>
         <div class="gr-titlebox"><h1 class="gr-title">${esc(st.title)}</h1><span class="gr-count" aria-live="polite"></span></div>
-        <p class="gr-hint">${esc(st.hint)}</p>
+        ${grHint(st)}
         <div class="gr-sstage" style="background-image:url('${st.bg}')">
           <div class="sm-spacer" aria-hidden="true"></div><div class="sm-slot" role="status" aria-live="polite"></div>
           <div class="sm-rabbit-wrap"><div class="sm-rabbit" role="img" aria-label="" style="aspect-ratio:${R.w}/${R.h}">
@@ -4690,8 +4710,8 @@ ${grProgress()}
         </div>
         <p class="gr-astatus" aria-live="polite"></p>
         <div class="sm-controls">
-          <button class="sm-hold" type="button"><span class="sm-fill" aria-hidden="true"></span><span class="sm-label">กดค้างเพื่อดมกลิ่น</span></button>
-          <button class="gr-link sm-tap" type="button" data-sm="tap">ไม่สะดวกกดค้าง? แตะเพื่อให้กระต่ายดมเอง</button>
+          <button class="sm-hold" type="button"><span class="sm-fill" aria-hidden="true"></span><span class="sm-label">${esc(st.hint)}</span></button>
+          <button class="gr-link sm-tap" type="button" data-sm="tap">ไม่สะดวกกดค้าง? แตะเพื่อให้น้องดมเอง</button>
           <button class="sm-again" type="button" data-sm="again" hidden>ลองดมอีกครั้ง</button>
           <button class="gr-next" data-gr="next" hidden>ต่อไป ${ICON.chevron}</button>
         </div>
@@ -4729,7 +4749,7 @@ ${grProgress()}
       hold.style.setProperty("--p", p);
       if (p >= 1 && !hold.classList.contains("is-ready")) {
         hold.classList.add("is-ready");
-        if (!smAuto) { $(".sm-label", root).textContent = "ปล่อยได้เลย"; $(".gr-astatus", root).textContent = "ปล่อยปุ่มเพื่อดูว่ากระต่ายได้กลิ่นอะไร"; }
+        if (!smAuto) { $(".sm-label", root).textContent = "ปล่อยได้เลย"; $(".gr-astatus", root).textContent = "ปล่อยปุ่มเพื่อดูว่าน้องได้กลิ่นอะไร"; }
       }
       if (sm.isHolding) smRaf = requestAnimationFrame(tick);
     };
@@ -4770,15 +4790,15 @@ ${grProgress()}
     hold.hidden = s === "discovery"; hold.disabled = s === "thinking";
     hold.classList.toggle("is-pressed", s === "sniffing");
     if (s !== "sniffing") { hold.classList.remove("is-ready"); hold.style.setProperty("--p", 0); }
-    $(".sm-label", root).textContent = s === "thinking" ? "กระต่ายกำลังคิด…" : s === "sniffing" ? (hold.classList.contains("is-ready") && !smAuto ? "ปล่อยได้เลย" : "กำลังดมกลิ่น…") : "กดค้างเพื่อดมกลิ่น";
+    $(".sm-label", root).textContent = s === "thinking" ? "น้องกำลังคิด…" : s === "sniffing" ? (hold.classList.contains("is-ready") && !smAuto ? "ปล่อยได้เลย" : "กำลังดมกลิ่น…") : st.hint;
     tap.hidden = s === "discovery"; tap.disabled = s !== "idle";
     again.hidden = !(s === "discovery" && !done);
     nx.hidden = !(s === "discovery" && done); nx.disabled = !done; nx.classList.toggle("is-ready", done);
-    status.textContent = { idle: n ? "" : "กดปุ่มค้างไว้สักครู่ แล้วปล่อย", sniffing: smAuto ? "กระต่ายกำลังสูดกลิ่น…" : "กดค้างไว้ กระต่ายกำลังสูดกลิ่น…",
-      thinking: "กระต่ายกำลังคิดว่าได้กลิ่นอะไร…", discovery: done ? `ได้กลิ่นครบ ${st.count} อย่างแล้ว` : "" }[s];
+    status.textContent = { idle: n ? "" : "กดปุ่มค้างไว้สักครู่ แล้วปล่อย", sniffing: smAuto ? "น้องกำลังสูดกลิ่น…" : "กดค้างไว้ น้องกำลังสูดกลิ่น…",
+      thinking: "น้องกำลังคิดว่าได้กลิ่นอะไร…", discovery: done ? `ได้กลิ่นครบ ${st.count} อย่างแล้ว` : "" }[s];
     if (s === "discovery") {
       const sc = st.scents.find(x => x.id === sm.discoveredScents[n - 1]);
-      if (fresh || !slot.firstElementChild) slot.innerHTML = `<p class="sm-card ${fresh && !reduce() ? "is-in" : ""}">${SICON[sc.icon] || ""}<span>${esc(sc.text)}</span></p>`;
+      if (fresh || !slot.firstElementChild) slot.innerHTML = `<p class="sm-card ${fresh && !reduce() ? "is-in" : ""}">${SICON[sc.icon] || ""}<span>${sc.phrases ? phrasesHTML(sc.text, sc.phrases) : esc(sc.text)}</span></p>`;
       placePop();
     } else if (s === "idle") slot.innerHTML = "";
   };
@@ -4802,7 +4822,7 @@ ${grProgress()}
 ${grProgress()}
         </div>
         <div class="gr-titlebox"><h1 class="gr-title">${esc(st.title)}</h1><span class="gr-count" aria-live="polite"></span></div>
-        <p class="gr-hint">${esc(st.hint)}</p>
+        ${grHint(st)}
         <div class="gr-sstage" style="background-image:url('${st.bg}')">
           <div class="sm-spacer" aria-hidden="true"></div><div class="sm-slot" role="status" aria-live="polite"></div>
           <div class="sm-rabbit-wrap"><div class="sm-rabbit tt-rabbit" role="img" aria-label="" style="aspect-ratio:${R.w}/${R.h}">
@@ -4811,7 +4831,7 @@ ${grProgress()}
         </div>
         <p class="gr-astatus" aria-live="polite"></p>
         <div class="tt-controls">
-          <div class="tt-track" role="slider" tabindex="0" aria-label="เลื่อนหมุดไปทางขวาเพื่อช่วยกระต่ายนึกถึงรสชาติ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="tt-track" role="slider" tabindex="0" aria-label="${esc(st.guide)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <span class="tt-fill" aria-hidden="true"></span><span class="tt-goal" aria-hidden="true">${SICON.carrot}</span>
             <span class="tt-thumb" aria-hidden="true"></span>
           </div>
@@ -4907,9 +4927,9 @@ ${grProgress()}
     $(".tt-step", root).hidden = locked;
     $(".tt-guide", root).hidden = s === "discovery";
     const fin = $(".tt-finish", root); fin.hidden = s !== "discovery"; fin.classList.toggle("is-ready", s === "discovery");
-    $(".gr-astatus", root).textContent = { idle: "", dragging: "", thinking: "กระต่ายกำลังคิดว่าเป็นรสชาติอะไร…", discovery: "ทำครบทั้ง 5 ขั้นแล้ว" }[s];
+    $(".gr-astatus", root).textContent = { idle: "", dragging: "", thinking: "น้องกำลังคิดว่าเป็นรสชาติอะไร…", discovery: "ทำครบทั้ง 5 ขั้นแล้ว" }[s];
     const slot = $(".sm-slot", root);
-    if (s === "discovery") { if (fresh || !slot.firstElementChild) slot.innerHTML = `<p class="sm-card ${fresh && !reduce() ? "is-in" : ""}">${SICON[st.taste.icon]}<span>${esc(st.taste.text)}</span></p>`; placePop(); }
+    if (s === "discovery") { if (fresh || !slot.firstElementChild) slot.innerHTML = `<p class="sm-card ${fresh && !reduce() ? "is-in" : ""}">${SICON[st.taste.icon]}<span>${phrasesHTML(st.taste.text, st.taste.phrases)}</span></p>`; placePop(); }
     else slot.innerHTML = "";
   };
 
