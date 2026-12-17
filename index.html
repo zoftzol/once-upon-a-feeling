@@ -937,6 +937,12 @@ button.tarot-tile:active{transform:scale(.95)}
   .bb-screen[data-screen="play"]{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 }
 
+/* PMR — Batch 03: "มาช่วยน้อง…" main line + the rabbit's pose as a smaller supporting line; tarot III real-world label */
+.pmr-text{display:flex;flex-direction:column;align-items:center;gap:.2em;max-width:32ch;text-wrap:balance}
+.pmr-main{display:block}
+.pmr-desc{display:block;font-family:var(--font-body);font-weight:500;font-size:.84em;line-height:1.4;opacity:.92}
+.tb-text h3 .tb-real{display:inline-block;margin-left:.3em;padding:0 .55em;border-radius:999px;background:#F3E1C4;color:#7A4A2A;font-size:.72em;font-weight:700;line-height:1.6;vertical-align:.12em;white-space:nowrap}
+
 /* Box Breathing — Batch 02: "?" help button, instruction popup (static tube illustration), one-cycle completion popup */
 .bb-help-btn{right:54px;font-family:var(--font-display);font-weight:700;font-size:1.3rem;line-height:1}
 .bb-help-card{max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain;gap:10px;padding:18px 16px}
@@ -1263,6 +1269,7 @@ button.tarot-tile:active{transform:scale(.95)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
   .runner{animation:none!important}   /* no hopping; the runners still travel because that IS the progress */
+  .tb-text,.tb-text *{transition:none!important}  /* the .01ms rule above would make every font-size step "transition", so the tarot back-text fit loop read stale sizes and never shrank */
 }
 
 /* ===== Cognitive Restructuring ===== (1 --u = 1px of the 941px-wide wireframe) */
@@ -2159,7 +2166,7 @@ const TAROT_CARDS = {
       <h2 class="sr-only">Progressive Muscle Relaxation (PMR) — การเกร็งแล้วคลาย</h2>
       <section><h3>คืออะไร?</h3>
         <p>เทคนิคการผ่อนคลายร่างกาย โดยเกร็งและคลายกล้ามเนื้อทีละส่วน เพื่อให้ร่างกายคลาย<span class="nw">ความตึงเครียด</span>และช่วยให้อารมณ์<span class="nw">สงบลง</span></p></section>
-      <section><h3>วิธีทำ (สั้น ๆ)</h3>
+      <section><h3>วิธีทำ (สั้น ๆ) <span class="tb-real">เมื่อนำไปใช้จริง</span></h3>
         <ol>
           <li><b>เกร็งกล้ามเนื้อ</b> — เกร็งเบา ๆ ประมาณ <span class="nw">5–10 วินาที</span></li>
           <li><b>คลายกล้ามเนื้อ</b> — ปล่อยให้ผ่อนคลายประมาณ <span class="nw">10–20 วินาที</span></li>
@@ -3388,34 +3395,50 @@ window.AngerGame = {
    9. ACTIVITY III — PMR (Progressive Muscle Relaxation) interactive learning simulation
    Source: "ส่วนที่ 02 - Wireframe แผนที่การเรียนรู้ (1).pdf". Texts below are transcribed verbatim from it.
    Per step: idle → holding → readyToRelease → released (→ next). Release before 3 s = back to idle.
-   The player controls the rabbit; nothing asks them to tense their own body.
+   The player helps the rabbit (น้อง); nothing asks them to tense their own body.
+   The 3-second hold belongs to the simulation; it does not prescribe real-world PMR timing (see tarot card III).
    ========================================================= */
 const PMR_HOLD_MS = 3000;
 // every step: Sit(6) ⇄ yellow-highlight frame while waiting, the step's tensing pose while held; the 3 frames share one crop
 // (tensing pose aligned to the sitting rabbit's base) so the figure box, title, progress bar and button never move
 const pmrFrames = (n, h) => ({ w: 640, h, disc: { x: 90, y: 84, d: 24 }, cutout: true,
   idleLoop: [`assets/pmr/step${n}-sit.webp`, `assets/pmr/step${n}-face.webp`], hold: `assets/pmr/step${n}-squeeze.webp` });
+// The player helps "น้อง" (the rabbit); nothing asks the player to tense their own body.
+//  tense : what the player helps with (shown while waiting / holding)
+//  desc  : the rabbit's pose in the tensing illustration (original wording, trimmed to what the art shows)
+//  relax : the rabbit's release (shown after letting go; the shared cue is PMR_LABELS.released)
 const PMR_STEPS = [
-  { id: 1, title: "ใบหน้าและศีรษะ", tense: "ขมวดคิ้วแน่น, ย่นจมูก,\nเม้มปาก, หรือกัดฟันเบาๆ\nแล้วคลาย", relax: "ตอนนี้คลายใบหน้า\nและศีรษะลง\nปล่อยให้ผ่อนคลาย", relaxLabel: "ปล่อยออก... แล้วผ่อนคลาย",
+  { id: 1, title: "ใบหน้าและศีรษะ", tense: "มาช่วยน้องเกร็งกล้ามเนื้อใบหน้ากัน", desc: "น้องขมวดคิ้วแน่นและเม้มปาก", relax: "น้องคลายใบหน้าและศีรษะลง",
     art: pmrFrames(1, 607) },   // Sit(6) ⇄ IMG_0065 while waiting, IMG_0071 while tensing
-  { id: 2, title: "คอและบ่า", tense: "เกร็งคอ ยักไหล่ขึ้น\nให้ชิดใบหู\nค้างไว้ แล้วคลายลง", relax: "ตอนนี้คลายคอ\nและบ่าลง\nปล่อยให้สบาย", relaxLabel: "ปล่อยออก... แล้วผ่อนคลาย",
+  { id: 2, title: "คอและบ่า", tense: "มาช่วยน้องยกไหล่ขึ้นและเกร็งกล้ามเนื้อบริเวณคอกับบ่ากัน", desc: "น้องยักไหล่ขึ้นให้ชิดใบหู", relax: "น้องคลายคอและบ่าลง",
     art: pmrFrames(2, 583) },   // Sit(6) ⇄ IMG_0066 while waiting, IMG_0070 while tensing
-  { id: 3, title: "แขนและมือ", tense: "กำหมัดแน่น\nหรือเหยียดแขนเกร็ง\nกล้ามเนื้อต้นแขน-ปลายแขน\nค้างไว้ แล้วคลาย", relax: "ตอนนี้คลายแขน\nและมือออก\nปล่อยให้สบาย", relaxLabel: "ปล่อยออก... แล้วผ่อนคลาย",
+  { id: 3, title: "แขนและมือ", tense: "มาช่วยน้องกำหมัดและเกร็งกล้ามเนื้อแขนกัน", desc: "น้องกำหมัดแน่น เกร็งตั้งแต่ต้นแขนถึงปลายแขน", relax: "น้องคลายแขนและมือออก",
     art: pmrFrames(3, 583) },   // Sit(6) ⇄ IMG_0063 while waiting, IMG_0072 while tensing
-  { id: 4, title: "หน้าอก ท้อง และหลัง", tense: "เกร็งหน้าอก\nแข็งเกร็งหน้าท้อง\nหรือแอ่นหลังเล็กน้อย\nค้างไว้ แล้วคลายลง", relax: "ตอนนี้ผ่อนลมหายใจออก\nปล่อยหน้าอก ท้อง\nและหลังให้คลาย", relaxLabel: "ปล่อยลมหายใจออก... แล้วผ่อนคลาย",
+  { id: 4, title: "หน้าอก ท้อง และหลัง", tense: "มาช่วยน้องเกร็งกล้ามเนื้อบริเวณลำตัวกัน", desc: "น้องเกร็งหน้าอกและหน้าท้อง แล้วแอ่นหลังเล็กน้อย", relax: "น้องผ่อนลมหายใจออก ปล่อยหน้าอก ท้อง และหลังให้คลาย",
     art: pmrFrames(4, 603) },   // Sit(6) ⇄ IMG_0067 while waiting, IMG_0069 while tensing
-  { id: 5, title: "ขาและเท้า", tense: "เกร็งต้นขา น่อง\nงุ้มปลายนิ้วเท้าเข้าหากัน\nแล้วคลายออก", relax: "ตอนนี้คลายขา\nและเท้าออก\nปล่อยให้สบาย", relaxLabel: "ปล่อยออก... แล้วผ่อนคลาย",
+  { id: 5, title: "ขาและเท้า", tense: "มาช่วยน้องเกร็งกล้ามเนื้อขาและเท้ากัน", desc: "น้องเกร็งต้นขาและน่อง แล้วงุ้มนิ้วเท้าเข้าหากัน", relax: "น้องคลายขาและเท้าออก",
     art: pmrFrames(5, 583) },   // Sit(6) ⇄ IMG_0064 while waiting, IMG_0068 while tensing
 ];
+// Interaction labels (hold mode / tap mode). The visual 3-second countdown disc carries the numbers.
+const PMR_LABELS = {
+  idle: "กดค้างเพื่อให้น้องเกร็งกล้ามเนื้อ",   tapIdle: "แตะเพื่อให้น้องเกร็งกล้ามเนื้อ",
+  holding: "เกร็งไว้...",                     tapHolding: "เกร็งไว้... (แตะอีกครั้งเพื่อหยุด)",
+  ready: "ปล่อยได้เลย!",                      tapReady: "แตะเพื่อปล่อยได้เลย!",
+  released: "ให้น้องค่อย ๆ ผ่อนคลาย",
+  early: "ลองกดค้างให้ครบ 3 วินาทีอีกครั้งนะ", tapEarly: "ลองรอให้ครบ 3 วินาทีแล้วค่อยแตะอีกครั้งนะ",
+};
 const PMR_INTRO = { src: "assets/pmr/intro.webp?v=2", w: 550, h: 1191, btn: { x: 10.5, y: 83.4, w: 78.7, h: 7.0 },
   alt: "Progressive Muscle Relaxation (PMR) เกร็งและคลายกล้ามเนื้อ เป็นวิธีช่วยให้ร่างกายผ่อนคลาย โดยการเกร็งกล้ามเนื้อทีละส่วนแล้วคลายออก — เวลาที่เราโกรธ ร่างกายของเราจะตึงโดยไม่รู้ตัว ลองสังเกตกันดูหน่อย! ภาพกระต่ายชี้ตำแหน่งกล้ามเนื้อ 5 ส่วน: ใบหน้าและศีรษะ, คอและบ่า, แขนและมือ, หน้าอก ท้อง และหลัง, ขาและเท้า — เราจะค่อย ๆ เกร็งและคลายกล้ามเนื้อทีละส่วน รวม 5 ส่วน ใช้เวลาประมาณ 2–3 นาที" };
-// PMR intro v2 — wording copied verbatim from the original intro artwork (assets/pmr/intro.webp, kept on disk)
+// PMR intro v2 — title / heading / description from the original intro artwork (assets/pmr/intro.webp, kept on disk);
+// callout + summary: Batch 03 wording (the player helps น้อง)
 const PMR_INTRO_TEXT = {
   title: "Progressive Muscle Relaxation", abbr: "(PMR)",
   heading: "เกร็งและคลายกล้ามเนื้อ",
   desc: ["เป็นวิธีช่วยให้ร่างกายผ่อนคลาย", "โดยการเกร็งกล้ามเนื้อทีละส่วน", "แล้วคลายออก"],
-  callout: ["เวลาที่เราโกรธ ร่างกายของเราจะตึง", "โดยไม่รู้ตัว ลองสังเกตกันดูหน่อย !"],
-  summary: ["เราจะค่อย ๆ เกร็งและคลายกล้ามเนื้อ", "ทีละส่วน รวม 5 ส่วน", "ใช้เวลาประมาณ 2–3 นาที"],
+  callout: "บางครั้งความรู้สึกก็ทำให้ร่างกายของเราเกร็งโดยไม่รู้ตัว",
+  calloutPhrases: ["บางครั้งความรู้สึก", "ก็ทำให้ร่างกายของเรา", "เกร็งโดยไม่รู้ตัว"],
+  summary: "มาช่วยน้องผ่อนคลายกล้ามเนื้อทีละส่วนกันเถอะ!",
+  summaryPhrases: ["มาช่วยน้อง", "ผ่อนคลายกล้ามเนื้อ", "ทีละส่วนกันเถอะ!"],
   button: "เริ่มเลย",
   rabbit: { src: "assets/pmr/intro-rabbit2.webp", w: 520, h: 736 },   // IMG_0073 (its own dashed lines point to the 5 pills)
   // pills: y = centre (% of the map height); path = connector in a 160×100 map box ending where the artwork's own line starts
@@ -3441,6 +3464,10 @@ const PMR_ICON = {
   hand: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 24V10a2.6 2.6 0 0 1 5.2 0v12"/><path d="M22.2 21V7.5a2.6 2.6 0 0 1 5.2 0V21"/><path d="M27.4 21.5V10a2.6 2.6 0 0 1 5.2 0v13"/><path d="M32.6 23.5V15a2.6 2.6 0 0 1 5.2 0v12c0 8-5 14-13 14h-1.5c-4 0-6.5-2-8.6-5l-6-8.5a2.7 2.7 0 0 1 4.2-3.3L17 28"/></svg>',
 };
 const PMR_TAP_KEY = "onceUponAFeeling.pmr.tapMode";   // per-viewer convenience only
+// step text: tensing = "มาช่วยน้อง…" + the rabbit's pose; released = the rabbit's release only (the cue sits in the label)
+const pmrTextHTML = (s, phase) => phase === "released"
+  ? `<span class="pmr-main">${esc(s.relax)}</span>`
+  : `<span class="pmr-main">${esc(s.tense)}</span><span class="pmr-desc">${esc(s.desc)}</span>`;
 
 function PMRActivity(root, api, { replay } = {}) {
   let stepIdx = 0, phase = "intro", t0 = 0, raf = 0, lastSec = -1, nextTimer = 0, fitRO = null, keyHeld = false, refit = () => {}, loopTimer = 0;
@@ -3462,7 +3489,7 @@ function PMRActivity(root, api, { replay } = {}) {
         <h2 class="pmi-h">${esc(T.heading)}</h2>
         <span class="pmi-rule" aria-hidden="true"></span>
         <p class="pmi-desc">${br(T.desc)}</p>
-        <div class="pmi-card"><p class="pmi-call">${br(T.callout)}</p></div>
+        <div class="pmi-card"><p class="pmi-call">${phrasesHTML(T.callout, T.calloutPhrases)}</p></div>
         <figure class="pmi-diagram" role="img" aria-label="${esc(T.diagramAlt)}">
           <div class="pmi-map">
             <img src="${T.rabbit.src}" width="${T.rabbit.w}" height="${T.rabbit.h}" alt="">
@@ -3470,7 +3497,7 @@ function PMRActivity(root, api, { replay } = {}) {
             ${pills}
           </div>
         </figure>
-        <div class="pmi-card"><p class="pmi-call">${br(T.summary)}</p></div>
+        <div class="pmi-card"><p class="pmi-call">${phrasesHTML(T.summary, T.summaryPhrases)}</p></div>
         <button class="pmi-start" data-pmr="start">${esc(T.button)} ${ICON.chevron}</button>
       </div>
       <button class="pmr-back pmr-back-float" data-pmr="exit" aria-label="ออกจากกิจกรรม กลับสู่แผนที่">${ICON.back}</button>`;
@@ -3493,7 +3520,7 @@ function PMRActivity(root, api, { replay } = {}) {
           </div>
         </div>
         <h1 class="pmr-title"><span class="pmr-no">${s.id}</span><span>${esc(s.title)}</span></h1>
-        <p class="pmr-text" aria-live="polite">${esc(s.tense).replace(/\n/g, "<br>")}</p>
+        <p class="pmr-text" aria-live="polite">${pmrTextHTML(s, "idle")}</p>
         <div class="pmr-stage"><div class="pmr-fig">
           <img class="pmr-art" src="${pmrArt(s.id, "idle")}" width="${s.art.w}" height="${s.art.h}" alt="">
           <div class="pmr-count" style="left:${s.art.disc.x}%;top:${s.art.disc.y}%;width:${s.art.disc.d}%" aria-hidden="true"><span class="pc-num">3</span></div>
@@ -3530,10 +3557,10 @@ function PMRActivity(root, api, { replay } = {}) {
 
   /* ---------- state machine ---------- */
   const STATE_UI = {
-    idle:     { art: "idle",  btn: "tense", icon: "fist", main: "เกร็ง", sub: "3 วินาที", label: "กดค้างเพื่อเกร็ง" },
-    holding:  { art: "hold",  btn: "tense", icon: "fist", main: "",      sub: "",        label: "เกร็งไว้... 3 2 1" },
-    ready:    { art: "hold",  btn: "tense", icon: "hand", main: "ปล่อยได้", sub: "",      label: "ครบ 3 วินาทีแล้ว ปล่อยเพื่อคลาย" },
-    released: { art: "relax", btn: "relax", icon: "hand", main: "ปล่อย", sub: "เพื่อคลาย", label: null },
+    idle:     { art: "idle",  btn: "tense", icon: "fist", main: "เกร็ง", sub: "3 วินาที" },
+    holding:  { art: "hold",  btn: "tense", icon: "fist", main: "",      sub: "" },
+    ready:    { art: "hold",  btn: "tense", icon: "hand", main: "ปล่อยได้", sub: "" },
+    released: { art: "relax", btn: "relax", icon: "hand", main: "ปล่อย", sub: "เพื่อคลาย" },
   };
   const setPhase = (p, opts = {}) => {
     phase = p;
@@ -3544,20 +3571,19 @@ function PMRActivity(root, api, { replay } = {}) {
     stopLoop();
     if (!art.src.endsWith(pmrArt(s.id, ui.art))) { art.src = pmrArt(s.id, ui.art); }
     art.classList.toggle("is-cutout", !!s.art.cutout);
-    if (p === "idle" && s.art.idleLoop) {          // step 1 only: point at the face while waiting for the press
+    if (p === "idle" && s.art.idleLoop) {          // every step: highlight the body part while waiting for the press
       const L = s.art.idleLoop;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) art.src = L[1];
       else { let k = 0; loopTimer = setInterval(() => { k = 1 - k; art.src = L[k]; }, 900); }
     }
     art.classList.toggle("is-relax-rabbit", p === "released"); refit();
-    $(".pmr-text", root).innerHTML = esc(p === "released" ? s.relax : s.tense).replace(/\n/g, "<br>");
+    $(".pmr-text", root).innerHTML = pmrTextHTML(s, p);
     const btn = $(".pmr-hold", root);
     btn.className = `pmr-hold is-${ui.btn}`;
     btn.innerHTML = `${PMR_ICON[ui.icon]}${ui.main ? `<span class="ph-main">${ui.main}</span>` : ""}${ui.sub ? `<span class="ph-sub">${ui.sub}</span>` : ""}`;
-    const tapHint = { idle: "แตะเพื่อเริ่มเกร็ง", holding: "เกร็งไว้... 3 2 1 (แตะอีกครั้งเพื่อหยุด)", ready: "ครบ 3 วินาทีแล้ว แตะเพื่อปล่อยและคลาย" };
-    const label = opts.hint || (p === "released" ? s.relaxLabel : (tapMode ? tapHint[p] : ui.label));
+    const L = PMR_LABELS, label = opts.hint || (p === "released" ? L.released : tapMode ? { idle: L.tapIdle, holding: L.tapHolding, ready: L.tapReady }[p] : L[p]);
     $(".pmr-label", root).textContent = label;
-    btn.setAttribute("aria-label", p === "released" ? "ผ่อนคลายแล้ว" : `${tapMode ? "แตะ" : "กดค้าง"}เพื่อเกร็ง 3 วินาที: ${s.title}`);
+    btn.setAttribute("aria-label", p === "released" ? L.released : `${tapMode ? "แตะ" : "กดค้าง"}เพื่อให้น้องเกร็งกล้ามเนื้อ 3 วินาที: ${s.title}`);
     btn.setAttribute("aria-disabled", String(p === "released"));
     $(".pmr-mode", root).hidden = p === "released";
     $(".pmr-next", root).hidden = true;
@@ -3572,7 +3598,7 @@ function PMRActivity(root, api, { replay } = {}) {
       $(".pc-num", root).textContent = sec > 0 ? sec : "0";
       if (sec > 0) $("#pmr-live", root).textContent = String(sec);     // announce 3, 2, 1 — not every frame
     }
-    if (el >= PMR_HOLD_MS) { raf = 0; setPhase("ready"); $("#pmr-live", root).textContent = "ครบ 3 วินาทีแล้ว ปล่อยเพื่อคลาย"; return; }
+    if (el >= PMR_HOLD_MS) { raf = 0; setPhase("ready"); $("#pmr-live", root).textContent = tapMode ? PMR_LABELS.tapReady : PMR_LABELS.ready; return; }
     raf = requestAnimationFrame(tick);
   };
   const startHold = () => {
@@ -3583,15 +3609,15 @@ function PMRActivity(root, api, { replay } = {}) {
   const endHold = () => {
     if (phase === "holding") {                     // early release: not passed, back to idle
       cancelAnimationFrame(raf); raf = 0;
-      setPhase("idle", { hint: "ปล่อยเร็วไปนิด ลองกดค้างให้ครบ 3 วินาทีอีกครั้งนะ" });
-      $("#pmr-live", root).textContent = "ยังไม่ครบ 3 วินาที ลองอีกครั้ง";
+      const hint = tapMode ? PMR_LABELS.tapEarly : PMR_LABELS.early;
+      setPhase("idle", { hint }); $("#pmr-live", root).textContent = hint;
     } else if (phase === "ready") {
       release();
     }
   };
   const release = () => {
     setPhase("released");
-    $("#pmr-live", root).textContent = PMR_STEPS[stepIdx].relaxLabel;
+    $("#pmr-live", root).textContent = `${PMR_STEPS[stepIdx].relax} ${PMR_LABELS.released}`;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     clearTimeout(nextTimer);
     nextTimer = setTimeout(() => {                 // let the relaxed state be seen, then offer the next step
@@ -3892,7 +3918,7 @@ const BB = {
     { id: "HOLD_BOTTOM", icon: "pause", title: "กลั้นหายใจ",  text: "ค้างหมุดไว้ด้านล่าง\nสัก 4 วินาที",      side: "bottom", ok: "ค้างไว้อีกนิด", away: "แตะค้างหมุดไว้ที่ด้านล่างอีกครั้งนะ" },
   ],
   SAFE: "หายใจตามปกติได้เลย ไม่ต้องกลั้นหายใจจริง หยุดพักได้ทุกเมื่อ",
-  HELP_ROLE: "มาช่วยเจ้ากระต่ายกำหนดจังหวะการหายใจกันเถอะ!",   // the player helps the rabbit (not a personal practice)
+  HELP_ROLE: "มาช่วยน้องกำหนดจังหวะการหายใจกันเถอะ!",   // the player helps the rabbit (not a personal practice)
   DONE: "ครบหนึ่งรอบแล้ว!",
   // physics (positions are 0 = bottom … 1 = top of the tube; seconds)
   phys: { K: 70, C: 15, Krel: 26, Crel: 10, gUp: -0.9, gDown: -0.45, vmaxPhase: 0.265, vmaxFree: 0.9, dripUp: 0.06, dripDown: 0.04, dripHold: 0.035,
@@ -4044,7 +4070,7 @@ function BoxBreathingGame(root, api, { replay } = {}) {
         ${bbCycleHTML()}
         <div class="bb-say">
           ${img("sit2", "bb-rabbit bb-rabbit-explain", "กระต่ายนั่งหลับตาอย่างสงบ")}
-          <p class="bb-bubble">ต่อไป เราจะลองใช้<br><b>“หลอดหายใจ”</b> กัน!<br>เลื่อนหมุดขึ้น–ลง<br>ตามจังหวะนี้เลย</p>
+          <p class="bb-bubble">มาช่วยน้องด้วย<br><b>“หลอดหายใจ”</b> กันเถอะ!<br>เลื่อนหมุดขึ้น–ลง<br>ตามจังหวะนี้เลย</p>
         </div>
         ${btn("toPlay", "ลองทำพร้อมกันเลย")}
       </div>`),
