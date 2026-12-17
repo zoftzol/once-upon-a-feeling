@@ -1980,6 +1980,34 @@ button.tarot-tile:active{transform:scale(.95)}
   .welcome2 .w2-title img{height:min(21cqh, calc(min((100cqw - 44px) * .8, 360px) * .612))}
   .welcome2 .w2-pair{--pair-h:min(16cqh, calc(min(86cqw, 340px) * .585))}
 }
+/* ---------- Batch 01 (public release) ---------- */
+/* Bottom nav: Thai text label under each existing icon */
+:root{--nav-h:98px}
+.nav-btn{height:78px;grid-template-rows:50px auto;row-gap:2px;align-content:start}
+.nav-btn .nav-icon{height:44px;align-self:center}
+.nav-label{font-family:var(--font-display);font-weight:600;font-size:.8rem;line-height:1.2;color:#7A5236;white-space:nowrap}
+.nav-btn[aria-current="page"] .nav-label{color:#5B3520;font-weight:700}
+/* Activity map: next available activity stands out; locked ones get a lock (the "?" mystery is kept) */
+.vrow[data-state="available"] .vlabel.is-hidden,.vrow[data-state="in_progress"] .vlabel.is-hidden{gap:4px;background:#FFF3E0;border-color:#F0A58F;color:#B9493E;
+  box-shadow:0 0 0 4px rgba(240,165,143,.25), 0 4px 10px -4px rgba(185,73,62,.35)}
+.vrow[data-state="available"] .vnode,.vrow[data-state="in_progress"] .vnode{border-radius:50%;box-shadow:0 0 0 5px #FFF3E0, 0 0 0 9px #F0A58F;animation:vnext 2.4s ease-in-out infinite}
+@keyframes vnext{0%,100%{box-shadow:0 0 0 5px #FFF3E0, 0 0 0 9px #F0A58F}50%{box-shadow:0 0 0 5px #FFF3E0, 0 0 0 13px rgba(240,165,143,.45)}}
+.vstart-tag{display:inline-flex;align-items:center;padding:3px 14px;border-radius:999px;background:linear-gradient(#EA7A66,var(--coral) 55%,var(--coral-deep));color:#FFF8F0;
+  font-family:var(--font-display);font-weight:700;font-size:clamp(.74rem, 3.4vw, .86rem);letter-spacing:0;line-height:1.35;white-space:nowrap;box-shadow:0 2px 0 #B9493E}
+.vrow[data-state="locked"] .vnode{opacity:.82}
+.vlock{position:absolute;right:-2px;top:-2px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#F4F1EC;border:2.5px solid #C5C5C5;color:#8C9097;box-shadow:0 2px 4px rgba(0,0,0,.12)}
+.vlock svg{width:16px;height:16px}
+@media (prefers-reduced-motion: reduce){.vrow .vnode{animation:none}}
+/* Story → Map bridge: Welcome stage, thinking rabbit (frame 1 → "found it" frame 2 once) */
+.bridge .w2-stage{justify-content:center}
+.bridge .w2-pair{align-items:flex-end;--pair-h:min(24cqh, 44cqw, 190px)}
+.bridge .bridge-think{position:relative;display:block;height:var(--pair-h);aspect-ratio:600/631}
+.bridge .bridge-think img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.bridge .bridge-think img[data-f="2"]{opacity:0;animation:bridge-found .4s ease 1.8s forwards}
+.bridge .bridge-think img[data-f="1"]{animation:bridge-think .4s ease 1.8s forwards}
+@keyframes bridge-found{to{opacity:1}}
+@keyframes bridge-think{to{opacity:0}}
+.bridge-q{margin:0;max-width:30ch;font-family:var(--font-display);font-weight:700;font-size:clamp(1.02rem, 4.6vw, 1.15rem);line-height:1.55;color:var(--ink);text-wrap:balance}
 </style>
 
 <div class="app" id="app" lang="th">
@@ -1994,9 +2022,9 @@ button.tarot-tile:active{transform:scale(.95)}
   </div>
   <main id="stage" aria-live="polite"></main>
   <nav class="nav" id="nav" aria-label="เมนูหลัก" hidden>
-    <button class="nav-btn" data-go="story" aria-label="อ่านนิทาน"><img class="nav-icon" src="assets/nav/nav-story.webp" width="240" height="161" alt=""></button>
-    <button class="nav-btn" data-go="map" aria-label="แผนที่กิจกรรม"><img class="nav-icon" src="assets/nav/nav-map.webp" width="240" height="164" alt=""></button>
-    <button class="nav-btn" data-go="credits" aria-label="เครดิต"><img class="nav-icon" src="assets/nav/nav-credits.webp" width="219" height="240" alt=""></button>
+    <button class="nav-btn" data-go="story" aria-label="อ่านนิทาน"><img class="nav-icon" src="assets/nav/nav-story.webp" width="240" height="161" alt=""><span class="nav-label">นิทาน</span></button>
+    <button class="nav-btn" data-go="map" aria-label="แผนที่กิจกรรม"><img class="nav-icon" src="assets/nav/nav-map.webp" width="240" height="164" alt=""><span class="nav-label">แผนที่</span></button>
+    <button class="nav-btn" data-go="credits" aria-label="เครดิต"><img class="nav-icon" src="assets/nav/nav-credits.webp" width="219" height="240" alt=""><span class="nav-label">เครดิต</span></button>
   </nav>
   <div class="preview" id="preview" hidden></div>
   <div class="tarot-layer" id="tarot" hidden></div>
@@ -2170,13 +2198,27 @@ Object.values(TAROT_CARDS).forEach(c => { c.back.alt += TAROT_SECTIONS; });
 // Full academic project title (verbatim). Split only into phrases that may wrap between each other —
 // joined they are the exact title (no spaces added); each phrase never breaks inside.
 const PROJECT_TITLE_PARTS = ["เว็บแอปพลิเคชัน", "แบบมีปฏิสัมพันธ์", "เพื่อส่งเสริมการเรียนรู้", "วิธีรับมือความโกรธ", "ในสถานการณ์เฉพาะหน้า", "สำหรับนักศึกษา"];
+// Copy split into phrases that may wrap between each other but never break inside (text is unchanged when joined).
+// No <wbr> between the spans: Chromium already wraps between them, and <wbr> here crashed mobile Chromium in testing.
+const phrasesHTML = (text, parts) => parts.reduce((t, k) => t.replace(esc(k), `<span class="nobr">${esc(k)}</span>`), esc(text));
 const projectTitleHTML = () => PROJECT_TITLE_PARTS.map(p => `<span class="nobr">${esc(p)}</span>`).join("<wbr>");
 const WELCOME_INTRO = {   // storybook welcome (the full academic title lives on the Credits page)
-  heading: ["เรียนรู้ 6 วิธีรับมือความโกรธ", "ผ่านนิทานแบบมีปฏิสัมพันธ์"],
-  text: "ร่วมเดินทางไปกับกระต่ายและเต่า สำรวจความรู้สึก และเรียนรู้วิธีรับมือความโกรธที่สามารถนำไปปรับใช้ในชีวิตประจำวัน",
-  course: "โครงงานนี้เป็นส่วนหนึ่งของรายวิชา LSE491 Learning Portfolio 4",
+  heading: ["เรียนรู้ 6 วิธีรับมือกับความรู้สึก", "ผ่านนิทานแบบมีปฏิสัมพันธ์"],
+  text: "โปรเจกต์ต่อยอดจากสารนิพนธ์ ที่ตั้งใจสร้างพื้นที่เล็ก ๆ ให้ทุกคนได้เรียนรู้วิธีดูแลความรู้สึก",   // course information lives on the Credits page only
+  textPhrases: ["โปรเจกต์ต่อยอดจากสารนิพนธ์", "ที่ตั้งใจสร้าง", "พื้นที่เล็ก ๆ", "ให้ทุกคน", "ได้เรียนรู้", "วิธีดูแลความรู้สึก"],
   button: "เริ่มอ่านนิทาน",          // first visit → opens the story from the beginning
   buttonReturning: "เรียนรู้ต่อ",   // returning visitor → opens the Activity Map (progress kept)
+};
+// Story → Activity Map bridge (shown after the story ends or is skipped). Exact approved copy.
+const STORY_BRIDGE = {
+  lines: ["ในวันที่อะไรก็ไม่เป็นไปอย่างที่หวัง เจ้ากระต่ายจะดูแลความรู้สึกตัวเองยังไงนะ?",
+          "มาร่วมเรียนรู้และช่วยเจ้ากระต่ายรับมือกับความรู้สึกไปด้วยกันเถอะ!"],
+  phrases: [["ในวันที่อะไรก็ไม่เป็นไป", "อย่างที่หวัง", "เจ้ากระต่าย", "จะดูแลความรู้สึกตัวเอง", "ยังไงนะ?"],
+            ["มาร่วมเรียนรู้", "และช่วยเจ้ากระต่าย", "รับมือกับความรู้สึก", "ไปด้วยกันเถอะ!"]],
+  button: "ไปกันเลย!",
+  // existing art reused: the two-frame thinking rabbit (Cognitive Restructuring intro) + the Welcome turtle
+  think: ["assets/cr/intro-think-1.webp", "assets/cr/intro-think-2.webp"],
+  turtle: { src: "assets/welcome2/turtle-v3.webp", w: 720, h: 450 },
 };
 // "Has entered the site before" flag — separate from activity/reward progress (Store).
 // Set only when the Welcome button is pressed (not when the splash finishes). Cleared storage → first visit again.
@@ -2363,8 +2405,7 @@ const Screens = {
           </div>
           <section class="w2-intro welcome-card" aria-labelledby="w2-intro-h">
             <h2 class="welcome-heading w2-head" id="w2-intro-h">${WELCOME_INTRO.heading.map(t => `<span class="nobr">${esc(t)}</span>`).join("<br>")}</h2>
-            <p class="welcome-text w2-text">${["เรียนรู้", "ความรู้สึก", "ชีวิตประจำวัน"].reduce((t, k) => t.replace(k, `<span class="nobr">${k}</span>`), esc(WELCOME_INTRO.text))}</p>
-            <p class="w2-course">${esc(WELCOME_INTRO.course).replace("LSE491 Learning Portfolio 4", '<span class="nobr">LSE491 Learning Portfolio 4</span>')}</p>
+            <p class="welcome-text w2-text">${phrasesHTML(WELCOME_INTRO.text, WELCOME_INTRO.textPhrases)}</p>
             <div class="sparks"><button class="btn-primary w2-start" data-action="start">${esc(returning ? WELCOME_INTRO.buttonReturning : WELCOME_INTRO.button)} ${ICON.chevron}</button></div>
           </section>
         </div>
@@ -2410,12 +2451,12 @@ const Screens = {
     let io, coverIo;
     el.addEventListener("click", (e) => {
       const b = e.target.closest("[data-action]"); if (!b) return;
-      if (b.dataset.action === "skip") { Store.setStory("skipped"); Router.go("map"); }
+      if (b.dataset.action === "skip") { Store.setStory("skipped"); Router.go("bridge"); }
       if (b.dataset.action === "read-start") {   // optional shortcut; normal manual scrolling still works
         const first = $(".panels", el), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
         el.scrollTo({ top: first.offsetTop - 8, behavior: reduce ? "auto" : "smooth" });
       }
-      if (b.dataset.action === "finish") { b.disabled = true; Store.setStory("completed"); Router.go("map"); }
+      if (b.dataset.action === "finish") { b.disabled = true; Store.setStory("completed"); Router.go("bridge"); }
     });
     return {
       el, nav: revisit ? "story" : null,
@@ -2431,6 +2472,31 @@ const Screens = {
     };
   },
 
+  // Story → Activity Map transition. Same stage / card / button as Welcome; no bottom nav (like the first story read).
+  bridge() {
+    const B = STORY_BRIDGE;
+    const el = h(`
+      <section class="view welcome welcome2 bridge" aria-labelledby="b-title">
+        <div class="w2-stage">
+          <div class="w2-pair">
+            <span class="w2-rabbit bridge-think" role="img" aria-label="เจ้ากระต่ายนั่งครุ่นคิด แล้วนึกออก มีหลอดไฟสว่างขึ้นในความคิด">${B.think.map((src, k) => `<img data-f="${k + 1}" src="${src}" width="600" height="631" alt="" draggable="false">`).join("")}</span>
+            <img class="w2-turtle" src="${B.turtle.src}" width="${B.turtle.w}" height="${B.turtle.h}" alt="เต่านอนเท้าคางยิ้มอย่างสบายใจ">
+          </div>
+          <section class="w2-intro welcome-card">
+            <h1 class="bridge-q" id="b-title">${phrasesHTML(B.lines[0], B.phrases[0])}</h1>
+            <p class="welcome-text w2-text">${phrasesHTML(B.lines[1], B.phrases[1])}</p>
+            <div class="sparks"><button class="btn-primary w2-start" data-action="go">${esc(B.button)} ${ICON.chevron}</button></div>
+          </section>
+        </div>
+      </section>`);
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-action=go]"); if (!b) return;
+      b.classList.add("is-pressed"); b.disabled = true;
+      Router.go("map");
+    });
+    return { el, nav: null };
+  },
+
   map() {
     const done = Store.completedCount();
     const fresh = Router.flash.justCompleted; Router.flash.justCompleted = null;
@@ -2442,12 +2508,14 @@ const Screens = {
       let inner = `<img class="sticker-img" src="${art.src}" width="${art.w}" height="${art.h}" alt="" ${collected ? "" : 'loading="eager"'}>`;
       if (collected && fresh === a.id) inner += `<span class="glint" aria-hidden="true"></span>`;
       if (st === "in_progress") inner += `<span class="slot-tag" aria-hidden="true">กำลังเรียนรู้</span>`;
+      if (st === "locked") inner += `<span class="vlock" aria-hidden="true">${ICON.lock}</span>`;
+      const next = st === "available" || st === "in_progress";   // sequential rule → at most one: the next activity to play
       // Name reveal = the SAME condition as the colour sticker: completed. "available" only means playable.
       const revealed = collected;
-      const label = st === "locked" ? `สติ๊กเกอร์ ${a.roman} — ยังล็อกอยู่` : `สติ๊กเกอร์ ${a.roman} ${revealed ? a.name + " — สะสมแล้ว" : "— ยังไม่ได้รับ กดเพื่อดูกิจกรรม"}${st === "in_progress" ? ", กำลังเรียนรู้" : ""}`;
+      const label = st === "locked" ? `สติ๊กเกอร์ ${a.roman} — ยังล็อกอยู่` : `สติ๊กเกอร์ ${a.roman} ${revealed ? a.name + " — สะสมแล้ว" : "— ยังไม่ได้รับ กดเพื่อเริ่มกิจกรรม"}${st === "in_progress" ? ", กำลังเรียนรู้" : ""}`;
       return `<li class="vrow" data-state="${st}" data-revealed="${revealed}"><button class="slot ${collected ? "is-collected" : "is-locked-art"} ${collected && fresh === a.id ? "is-new" : ""}"
         data-id="${a.id}" ${st === "locked" ? 'aria-disabled="true"' : ""} aria-label="${esc(label)}">
-        <span class="vnode">${inner}</span><span class="vlabel ${revealed ? "is-revealed" : "is-hidden"}">${revealed ? esc(a.short || a.name) : "?"}</span></button></li>`;
+        <span class="vnode">${inner}</span><span class="vlabel ${revealed ? "is-revealed" : "is-hidden"}">${revealed ? esc(a.short || a.name) : "?"}${next ? '<span class="vstart-tag">เริ่มกิจกรรม</span>' : ""}</span></button></li>`;
     }).join("");
     const el = h(`
       <section class="view map with-nav" aria-label="แผนที่กิจกรรม">
@@ -3567,12 +3635,12 @@ ActivityModules.pmr = { render: PMRActivity, fullscreen: true };
    ========================================================= */
 const TO_SCREENS = {   // hit areas in % of the screen artwork (335 × 724)
   intro:  { src: "assets/timeout/intro.webp", w: 335, h: 724,
-    alt: "Time Out ขอเวลาพัก: คือการถอยออกจากสถานการณ์ที่ทำให้เราโกรธชั่วคราว เพื่อให้ร่างกายและจิตใจได้สงบลง ภาพกระต่ายนั่งหลับตาอย่างสงบ — เราจะเลือกไปพักที่ไหนดีนะ ?",
+    alt: "Time Out ขอเวลาพัก: คือการถอยออกจากสถานการณ์ที่ทำให้เราโกรธชั่วคราว เพื่อให้ร่างกายและจิตใจได้สงบลง ภาพกระต่ายนั่งหลับตาอย่างสงบ — พาเจ้ากระต่ายไปพักที่ไหนดีนะ ?",
     hits: [ { id: "back", label: "ออกจากกิจกรรม กลับสู่แผนที่", x: 3.6, y: 0.7, w: 11.3, h: 5.2 },
             { id: "tree", label: "ไปพักใต้ต้นไม้", x: 6.6, y: 66.3, w: 41.2, h: 22.1 },
             { id: "stream", label: "ไปพักริมลำธาร", x: 52.2, y: 66.3, w: 41.2, h: 22.1 } ] },
   choose: { src: "assets/timeout/choose.webp", w: 335, h: 724,
-    alt: "ระหว่างพัก เราอยากทำอะไร ? ตัวเลือก 4 อย่าง",
+    alt: "ระหว่างพัก ให้เจ้ากระต่ายทำอะไรดีนะ ? ตัวเลือก 4 อย่าง",
     hits: [ { id: "back", label: "ย้อนกลับไปเลือกสถานที่", x: 4.5, y: 2.2, w: 11.9, h: 5.5 },
             { id: "music", label: "ฟังเพลงที่ทำให้สบายใจ", x: 2.4, y: 24.6, w: 46.9, h: 26.2 },
             { id: "drawing", label: "วาดรูปหรือทำอะไรที่ชอบ", x: 50.7, y: 24.6, w: 46.9, h: 26.2 },
@@ -3584,14 +3652,14 @@ const TO_INTRO = {
   title: "Time Out",
   subtitle: "ขอเวลาพัก",
   lines: ["คือการถอยออกจากสถานการณ์", "ที่ทำให้เราโกรธชั่วคราว", "เพื่อให้ร่างกายและจิตใจได้สงบลง"],
-  question: "เราจะเลือกไปพักที่ไหนดีนะ\u00a0?",   // \u00a0 keeps "?" on the same line
+  question: "พาเจ้ากระต่ายไปพักที่ไหนดีนะ\u00a0?",   // \u00a0 keeps "?" on the same line
 };
 const TO_LEAF = '<svg viewBox="0 0 32 28" aria-hidden="true"><path d="M4 24C5 12 13 5 27 4c-1 13-8 20-21 20z" fill="#9CC06A"/><path d="M5 23C11 16 17 11 24 7" stroke="#6F9443" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M14 13c3 4 3 7 1 11" stroke="#6F9443" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>';
 const TO_SPRIG = '<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 31C10 21 17 12 29 5" stroke="#7DA24E" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M14 18c-6 0-9-4-9-9 6 0 9 4 9 9zM21 11c0-6 4-9 9-9 0 6-4 9-9 9zM20 20c5-3 10-2 12 2-5 3-10 2-12-2z" fill="#A9CB78"/></svg>';
 const TO_FLOWER = '<svg viewBox="0 0 34 34" aria-hidden="true"><g fill="#F8D66A"><circle cx="15" cy="7" r="5"/><circle cx="23" cy="12" r="5"/><circle cx="20" cy="21" r="5"/><circle cx="10" cy="21" r="5"/><circle cx="7" cy="12" r="5"/></g><circle cx="15" cy="15" r="3.6" fill="#F2A33A"/><path d="M24 26c3 0 6 2 8 5-4 1-7 0-8-5z" fill="#A9CB78"/></svg>';
 // Time Out activity-choice text (real HTML; the old screenshot assets/timeout/choose.webp is no longer shown)
 const TO_CHOOSE = {
-  title: "ระหว่างพัก เราอยากทำอะไร?",
+  title: "ระหว่างพัก ให้เจ้ากระต่ายทำอะไรดีนะ?",
   cards: [
     { id: "music",   lines: ["ฟังเพลง", "ที่ทำให้สบายใจ"] },
     { id: "drawing", lines: ["วาดรูป", "หรือทำอะไรที่ชอบ"] },
@@ -3674,7 +3742,7 @@ function TimeOutActivity(root, api, { replay } = {}) {
         </section>
         <div class="toi-slot toi-rabbit has-img" data-slot="rabbit" aria-hidden="true">${toArt("rabbit")}</div>
         <section class="toi-pick" aria-labelledby="toi-q">
-          <h2 class="toi-q" id="toi-q">${TO_LEAF}<span>${esc(T.question)}</span>${TO_LEAF}</h2>
+          <h2 class="toi-q" id="toi-q">${TO_LEAF}<span>${phrasesHTML(T.question, ["พาเจ้ากระต่าย", "ไปพักที่ไหนดีนะ\u00a0?"])}</span>${TO_LEAF}</h2>
           <div class="toi-opts">
             ${["tree", "stream"].map(id => `<button class="toi-opt" data-to="${id}" aria-label="ไปพัก${esc(TO_PLACES[id].label)}">
                 <span class="toi-slot has-img is-scene" data-slot="${id}" aria-hidden="true">${toArt(id)}</span>
@@ -3691,7 +3759,7 @@ function TimeOutActivity(root, api, { replay } = {}) {
   const renderChoose = () => {   // real-HTML activity choice (labels from TO_CHOOSE); picture areas empty for future art
     root.innerHTML = `<div class="to-intro to-choose" data-screen="choose">
         <div class="to-top to-top-flow"><button class="pmr-back" data-to="back" aria-label="ย้อนกลับไปเลือกสถานที่">${ICON.back}</button>${toSteps(2)}</div>
-        <h1 class="toc-head">${esc(TO_CHOOSE.title)}</h1>
+        <h1 class="toc-head">${phrasesHTML(TO_CHOOSE.title, ["ระหว่างพัก", "ให้เจ้ากระต่าย", "ทำอะไรดีนะ?"])}</h1>
         <div class="toc-grid">
           ${TO_CHOOSE.cards.map(c => `<button class="toc-card" data-to="${c.id}" aria-pressed="${sel.activity === c.id}" aria-label="${esc(TO_ACTIVITIES[c.id].label)}">
               <span class="toi-slot has-img is-icon" data-slot="${c.id}" aria-hidden="true">${toArt(c.id)}</span>
