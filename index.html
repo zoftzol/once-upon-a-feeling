@@ -1799,6 +1799,7 @@ button.tarot-tile:active{transform:scale(.95)}
 .jw-spread.is-current{visibility:visible}
 .jw-page{position:absolute;overflow:hidden;box-sizing:border-box;padding:.18em 0 .3em;font-family:var(--font-display);font-size:var(--fs);line-height:var(--jw-lh, 1.5);color:#65442F;overflow-wrap:normal;word-break:normal}
 .jw-page .w{white-space:nowrap}
+.jw-bg,.jw-map,.jw-spread,.jw-page,.jw-page *{transition:none!important}   /* pagination measures synchronously: the reduced-motion 0.01ms transition must not delay font-size / line-height */
 /* Mali stacks the tone mark above สระอี/อึ (นี้, ขึ้น, ที่) higher than the heading's line box: when one of these two
    headings opens a page, give it head-room so the page's overflow clip can't shave the marks (writing and reading) */
 .jw-page > .jw-entry:first-child:is([data-entry="event"], [data-entry="consequence"]) > .jw-eh{padding-top:.5em}   /* one Thai word = one unbreakable run: lines break only between words */
@@ -1825,6 +1826,31 @@ button.tarot-tile:active{transform:scale(.95)}
 .jw-reader-talk img{flex:none;width:23%;max-width:96px;height:auto;align-self:center;filter:drop-shadow(0 3px 4px rgba(90,60,30,.18))}
 .jw-reader-talk .jw-say{flex:1;order:2;font-size:.88rem;padding:8px 12px}
 .jw-reader-talk .jw-say::after{left:-9px;right:auto;border:0;border-left:2px solid #E3CBA6;border-bottom:2px solid #E3CBA6}
+/* Batch 06 — small-phone layout */
+.jw .jr-canvas{max-height:none;width:min(100%, calc(58vh * 1000 / 1100));margin:0 auto}   /* size by width so the drawing area keeps its shape (pointer mapping stays exact) */
+.jw .jr-canvas-wrap{display:flex;justify-content:center}
+.jw .jr-privacy{text-wrap:balance}
+.jw-dock{position:sticky;bottom:0;z-index:3;margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(248,243,232,0), #F8F3E8 14px)}
+.jw-dock .jr-btn{flex:1.25;min-width:0;white-space:nowrap}
+.jw .jr-screen[data-screen="braindump"]{padding-bottom:0}
+.jw-ctrl{flex-wrap:nowrap;max-width:100%}
+.jw-ctrl .jw-cbtn{min-width:0;flex:0 1 auto}
+.jw-spread-nav.has-more [data-spread="1"]{background:linear-gradient(#F9AE62,var(--jr-orange) 55%,#EC8235);border-color:#FFF3E2;color:#FFF;box-shadow:0 3px 0 #C9692A;animation:jw-nudge 1.8s ease-in-out infinite}
+@keyframes jw-nudge{0%,60%,100%{transform:none}30%{transform:translateX(3px)}}
+@media (prefers-reduced-motion: reduce){.jw-spread-nav.has-more [data-spread="1"]{animation:none}}
+@media (max-width: 374px){
+  .jw-ctrl{gap:6px}.jw-ctrl .jw-cbtn{padding:4px 9px;font-size:.8rem;gap:4px}.jw-ctrl .jw-cbtn svg{width:15px;height:15px}
+  .jw .jr-tool{font-size:.72rem}
+}
+@media (max-height: 700px){
+  .jw .jr-body{gap:9px}
+  .jw .jr-canvas{width:min(100%, calc(50vh * 1000 / 1100))}
+  .jw .jr-tool{min-height:50px}
+  .jw .jr-colors{padding:6px 8px}.jw .jr-color{width:30px;height:30px}
+  .jw .jr-sizes{padding:3px 12px}.jw .jr-size{height:34px}
+  .jw .jr-privacy{padding:8px 12px;font-size:.8rem;line-height:1.5}
+  .jw-dock{padding-top:8px}
+}
 /* connections network (two-way links, any order) */
 .jw-net{position:relative;width:100%;max-width:400px;aspect-ratio:1/1.08;margin:0 auto}
 .jw-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -1929,7 +1955,8 @@ button.tarot-tile:active{transform:scale(.95)}
   .fc-tap{margin:8px 0 2px;font-size:.76rem}.fc-thanks{font-size:.8rem;margin-bottom:2px}
   .fc-foot{margin-top:6px;gap:2px}.fc-link{min-height:36px}
 }
-.fc-box{max-height:100%}   /* message now sits above the cards, so it appears first */
+.fc-box{max-height:100%}
+.fc-hi,.fc-banner,.fc-thanks{text-wrap:balance}   /* message now sits above the cards, so it appears first */
 .fc-tap,.fc-thanks{opacity:0}.fc.is-in .fc-tap,.fc.is-in .fc-thanks{animation:fc-pop .4s ease var(--msg) both}.fc.is-static .fc-tap,.fc.is-static .fc-thanks{animation:none !important;opacity:1}
 
 @media (prefers-reduced-motion: reduce){.fc-box{transition:none;transform:none}}
@@ -3067,14 +3094,17 @@ const TarotLayer = {
    Texts are editable in FINAL_CELEBRATION.
    ========================================================= */
 const FINAL_CELEBRATION = {
-  banner: "การเดินทางครบทั้ง 6 บท",
-  hi: "ยินดีด้วย! 🎉",
-  main: "เธอได้เรียนรู้วิธีรับมือกับความโกรธครบทั้ง 6 วิธีแล้ว!",
-  support: "ทุกวิธีเป็นเครื่องมือที่เธอสามารถเลือกนำไปลองใช้ได้ตามสถานการณ์และความเหมาะสมของตัวเอง",
-  thanks: "ขอบคุณที่ร่วมเดินทางไปกับกระต่ายตลอดเรื่องราวนี้",
+  banner: "เรียนรู้ครบทั้ง 6 วิธีแล้ว!",
+  hi: "ขอบคุณที่อยู่ข้าง ๆ กันนะ!",
+  hiPhrases: ["ขอบคุณที่อยู่", "ข้าง ๆ กันนะ!"],
+  main: "วันนี้เราได้เรียนรู้วิธีดูแลความรู้สึกไปด้วยกันครบทั้ง 6 วิธีแล้ว",
+  mainPhrases: ["วันนี้เราได้เรียนรู้", "วิธีดูแลความรู้สึก", "ไปด้วยกัน", "ครบทั้ง 6 วิธีแล้ว"],
+  // the old "support" line was folded into the closing message (it repeated the same idea)
+  thanks: "ในวันที่อะไรไม่เป็นไปอย่างที่หวัง ลองเลือกวิธีที่เหมาะกับความรู้สึกของตัวเองดูนะ",
+  thanksPhrases: ["ในวันที่อะไร", "ไม่เป็นไปอย่างที่หวัง", "ลองเลือกวิธี", "ที่เหมาะกับความรู้สึก", "ของตัวเองดูนะ"],
   summaryHead: "เทคนิคที่เธอได้สำรวจมาแล้ว",
   tapHint: "แตะไพ่เพื่อเปิดดูและพลิกอ่านสรุปเทคนิค",
-  done: "กลับไปดูแผนที่ของเรา",
+  done: "กลับสู่แผนที่",
   credits: "ชมเครดิต",                                       // only here — never on individual activity popups
   replay: "ดูไพ่ทั้ง 6 ใบอีกครั้ง",
   timing: { cardsStart: 500, cardStep: 300, cardDur: 600, complete: 2700, ready: 3200 },
@@ -3102,13 +3132,12 @@ const FinalCelebration = {
             <span class="fc-spark s1" aria-hidden="true">✦</span><span class="fc-spark s2" aria-hidden="true">✧</span><span class="fc-spark s3" aria-hidden="true">✦</span>
             <h2 class="fc-banner" id="fc-title" tabindex="-1" data-autofocus>${esc(F.banner)}</h2>
             <div class="fc-msg">
-              <p class="fc-hi">${esc(F.hi)}</p>
-              <p class="fc-main">${esc(F.main)}</p>
-              <p class="fc-support">${esc(F.support)}</p>
+              <p class="fc-hi">${phrasesHTML(F.hi, F.hiPhrases)}</p>
+              <p class="fc-main">${phrasesHTML(F.main, F.mainPhrases)}</p>
             </div>
             <div class="fc-grid">${cards}</div>
             <p class="fc-tap">${esc(F.tapHint)}</p>
-            <p class="fc-thanks">${esc(F.thanks)}</p>
+            <p class="fc-thanks">${phrasesHTML(F.thanks, F.thanksPhrases)}</p>
             <div class="fc-foot">
               <button class="fc-btn" data-fc-credits>${esc(F.credits)}</button>
               <button class="fc-link" data-fc-done>${esc(F.done)}</button>
@@ -3123,7 +3152,7 @@ const FinalCelebration = {
       this.timers.push(setTimeout(ready, T.ready));          // cards become tappable once the entrance has finished
     }
     TarotLayer._push(el, { opener, scrollHost });
-    $("#announcer").textContent = `${F.hi.replace("🎉", "")} ${F.main}`;
+    $("#announcer").textContent = `${F.hi} ${F.main}`;
   },
 };
 
@@ -5518,13 +5547,15 @@ const JOURNAL_CONFIG = {
     lead: "การเขียนบันทึกช่วยให้เราได้ทบทวนว่าเกิดอะไรขึ้น และตอนนั้นเราคิดหรือรู้สึกอย่างไร พอได้ลองเขียนออกมา เราอาจเข้าใจความรู้สึกของตัวเองมากขึ้น",
     rabbit: "ในหัวเรามันวุ่นไปหมดเลย... มีทั้งความโกรธ ความผิดหวัง และความคิดหลายอย่างตีกันไปมา ไม่รู้จะเริ่มจากตรงไหนดี...",
     spirit: "งั้นลองเทสิ่งที่อยู่ในหัวออกมาก่อนก็ได้นะ จะวาด ขีดเขียน หรือ doodle อะไรก็ได้เลย!",
-    instruction: "ช่วยกระต่ายจัดการกับความคิดที่วุ่นวาย แล้วค่อยมาเรียนรู้วิธีเขียนบันทึกกัน",
+    instruction: "มาช่วยน้องเทความคิดออกมา แล้วเรียนรู้วิธีเขียนบันทึกไปด้วยกันเถอะ!",
+    instructionPhrases: ["มาช่วยน้อง", "เทความคิดออกมา", "แล้วเรียนรู้", "วิธีเขียนบันทึก", "ไปด้วยกันเถอะ!"],
     start: "เริ่มเทความคิดกันเลย!", skip: "ข้ามกิจกรรม",
     sceneAlt: "กระต่ายหลับตายิ้ม ถือดินสอเขียนสมุดบันทึกที่เปิดอยู่บนตัก",
   },
   brainDump: {
     no: 1, title: "เทความคิดออกมาก่อน!",
-    instruction: "ช่วยกระต่ายระบายสิ่งที่วุ่นวายในหัวลงบนกระดาษหน้านี้ได้เลย จะวาด ขีดเขียน หรือเขียนคำสั้น ๆ ก็ได้ ไม่ต้องเรียบร้อยนะ!",
+    instruction: "ช่วยน้องระบายสิ่งที่วุ่นวายในหัวลงบนกระดาษได้เลย จะวาด ขีดเขียน หรือเขียนคำสั้น ๆ ก็ได้ ไม่ต้องเรียบร้อยนะ!",
+    instructionPhrases: ["ช่วยน้องระบาย", "สิ่งที่วุ่นวายในหัว", "ลงบนกระดาษได้เลย", "จะวาด", "ขีดเขียน", "หรือเขียนคำสั้น ๆ ก็ได้", "ไม่ต้องเรียบร้อยนะ!"],
     privacy: "ภาพที่วาดอยู่ในหน้านี้ชั่วคราวเท่านั้น ไม่ถูกส่งหรือบันทึกไว้ที่ไหน และจะหายเมื่อรีเฟรชหน้าเว็บ",
     logical: { w: 1000, h: 1100 },                        // stroke data space (independent of screen size)
     colors: [ { id: "brown", hex: "#65442F", name: "น้ำตาลเข้ม" }, { id: "red", hex: "#E0584A", name: "แดง" },
@@ -5534,7 +5565,7 @@ const JOURNAL_CONFIG = {
     sizes: [ { id: "s", px: 8, name: "เส้นเล็ก" }, { id: "m", px: 18, name: "เส้นกลาง" }, { id: "l", px: 34, name: "เส้นใหญ่" } ],
     eraserScale: 2.2,
     clearConfirm: "ล้างภาพทั้งหมดใช่ไหม? (กด “ย้อนกลับ” เพื่อเอาภาพคืนได้)",
-    done: "เสร็จแล้ว ไปเขียนสมุด", skip: "ข้าม",
+    done: "ไปต่อ", skip: "ข้าม",
   },
   // the supplied notebook-on-table picture; every box below is in its own pixels
   desk: {
@@ -5557,22 +5588,23 @@ const JOURNAL_CONFIG = {
       { id: "event",       title: "วันนี้เกิดอะไรขึ้น",     text: "เราแพ้การแข่งขัน เพราะเผลอหลับระหว่างทาง แล้วมีสัตว์กลุ่มหนึ่งหัวเราะและพูดล้อ" },
       { id: "feeling",     title: "ความรู้สึก",            text: "เราโกรธ ผิดหวัง แล้วก็อายมาก" },
       { id: "body",        title: "ร่างกายเป็นอย่างไร",      text: "ตอนนั้นหน้าร้อน มือกำแน่น แล้วก็รู้สึกว่าใจเต้นแรง" },
-      { id: "thought",     title: "ความคิด",              text: "ทุกคนในป่าคงคิดว่าฉันเป็นตัวตลก" },
+      { id: "thought",     title: "ความคิด",              text: "ทุกคนในป่าคงคิดว่าเราเป็นตัวตลก" },
       { id: "urge",        title: "สิ่งที่อยากทำ",           text: "เราอยากเดินไปเถียงให้รู้เรื่อง แต่เพื่อนชวนให้พักไว้ก่อน" },
       { id: "consequence", title: "ผลที่ตามมา",            text: "เราไม่ได้เถียงกับใคร แต่ยังคิดวนเรื่องนี้ทั้งบ่าย" },
       { id: "next",        title: "ครั้งหน้าอาจลองอะไร",    text: "ครั้งหน้าเราอาจพักก่อน แล้วค่อยคิดว่าจะทำอย่างไรต่อ" },
     ],
   },
   writing: {
-    no: 2, title: "กระต่ายเริ่มเขียนสมุด",
-    lead: "พอเทความคิดออกมาแล้ว กระต่ายลองจัดเรียงสิ่งที่เกิดขึ้นลงในสมุดทีละข้อ...",
+    no: 2, title: "น้องเริ่มเขียนบันทึก",
+    lead: "มาดูกันว่าน้องจะถ่ายทอดเรื่องราวและความรู้สึกลงในสมุดอย่างไรนะ",
+    leadPhrases: ["มาดูกันว่า", "น้องจะถ่ายทอด", "เรื่องราวและความรู้สึก", "ลงในสมุด", "อย่างไรนะ"],
     timing: { start: 500, enter: 700, perGrapheme: 55, headingPerGrapheme: 42, afterHeading: 350, afterEntry: 420,
               lineChange: 280, pageChange: 700, end: 300, exit: 700 },
     pause: "หยุด", resume: "เล่นต่อ", skipAnim: "ข้ามแอนิเมชัน", replay: "เล่นซ้ำ",
-    writingNow: "กระต่ายกำลังเขียน…", paused: "หยุดไว้ชั่วคราว", read: "อ่านสมุดของกระต่าย",
+    writingNow: "น้องกำลังเขียน…", paused: "หยุดไว้ชั่วคราว", read: "อ่านสมุดของน้อง",
   },
   reader: {
-    no: 3, title: "สมุดของกระต่าย",
+    no: 3, title: "สมุดของน้อง",
     rabbit: "พอเขียนออกมาเป็นข้อ ๆ แบบนี้... เราเริ่มเห็นสิ่งที่เกิดขึ้นและความรู้สึกของตัวเองชัดขึ้นแล้วนะ",
     replay: "ดูการเขียนอีกครั้ง", next: "เสร็จสิ้นกิจกรรม",
   },
@@ -5798,7 +5830,7 @@ function RabbitJournalDesk(desk, state, { mode, onDone, onSpread }) {
     let t = T.start + T.enter, prev = null;
     spreads.forEach((sp, si) => {
       $$(".jw-entry", sp).forEach((en) => {
-        for (const part of [$(".jw-eh", en), $(".jw-et", en)]) {
+        for (const part of [$(".jw-eh", en), $(".jw-et", en)].filter(Boolean)) {   // a continued entry has no heading
           const head = part.classList.contains("jw-eh");
           $$(".g", part).forEach((g) => {
             const r = g.getBoundingClientRect(), x = r.right - mr.left, y = r.top - mr.top + r.height * 0.78;
@@ -5895,7 +5927,8 @@ function JournalActivity(root, api, { replay } = {}) {
   const C = JOURNAL_CONFIG;
   if (!JOURNAL_STATE) JOURNAL_STATE = journalInitialState();
   const S = JOURNAL_STATE;
-  if (replay || S.completed) { S.currentScreen = "intro"; S.completed = false; }
+  // a finished run starts the next replay from scratch (blank canvas); an unfinished session (first play or replay) resumes as it was
+  if (S.completed) { JOURNAL_STATE = journalInitialState(); Object.assign(S, JOURNAL_STATE); JOURNAL_STATE = S; }
   if (!C.screens.includes(S.currentScreen)) S.currentScreen = "reader";   // a session saved on a removed page (connections / completion) resumes at the notebook
   let parts = [], completing = false, canvas = null, desk = null;
   root.classList.add("jr", "jw");
@@ -5929,11 +5962,11 @@ function JournalActivity(root, api, { replay } = {}) {
       <h1 class="jw-intro-h" tabindex="-1"><span class="jw-sign">${esc(I.heading)}</span><span class="jw-sub">${esc(I.sub)}</span></h1>
       <img class="jw-scene" src="${C.assets.introScene}" width="560" height="640" alt="${esc(I.sceneAlt)}">
       <p class="jw-say jw-intro-lead">${esc(I.lead)}</p>
-      <p class="jr-inst">${esc(I.instruction)}</p>
+      <p class="jr-inst">${phrasesHTML(I.instruction, I.instructionPhrases)}</p>
       <div class="jr-actions"><button class="jr-btn" data-jr="start">${esc(I.start)} ${ICON.chevron}</button>
         <button class="jr-btn2" data-jr="skipActivity">${esc(I.skip)}</button></div>`; },
     braindump() { const B = C.brainDump; return `
-      ${badge(B.title)}<p class="jr-inst">${esc(B.instruction)}</p>
+      ${badge(B.title)}<p class="jr-inst">${phrasesHTML(B.instruction, B.instructionPhrases)}</p>
       <div class="jr-canvas-wrap jw-paper"></div>
       <div class="jr-tools" role="toolbar" aria-label="เครื่องมือวาด">
         <button class="jr-tool" data-tool="pen" aria-pressed="${S.drawingTool === "pen"}">${JR_ICON.pen}<span>ปากกา</span></button>
@@ -5944,7 +5977,7 @@ function JournalActivity(root, api, { replay } = {}) {
       <div class="jr-colors" role="radiogroup" aria-label="สีปากกา">${B.colors.map(c => `<button class="jr-color" role="radio" data-color="${c.id}" style="--c:${c.hex}" aria-checked="${S.selectedColor === c.id}" aria-label="${esc(c.name)}"></button>`).join("")}</div>
       <div class="jr-sizes" role="radiogroup" aria-label="ขนาดเส้น"><span>ขนาดเส้น</span>${B.sizes.map(z => `<button class="jr-size" role="radio" data-size="${z.id}" aria-checked="${S.brushSize === z.id}" aria-label="${esc(z.name)}"><i style="--d:${Math.round(6 + z.px * .45)}px"></i></button>`).join("")}</div>
       <p class="jr-privacy">🔒 ${esc(B.privacy)}</p>
-      <div class="jr-actions jr-row"><button class="jr-btn2" data-jr="toWriting">${esc(B.skip)}</button>
+      <div class="jr-actions jr-row jw-dock"><button class="jr-btn2" data-jr="toWriting">${esc(B.skip)}</button>
         <button class="jr-btn" data-jr="toWriting">${esc(B.done)} ${ICON.chevron}</button></div>`; },
     connections() { const K = C.connections, n = K.elements.length; return `
       ${badge(K.title)}<p class="jr-inst">${esc(K.instruction)}</p>
@@ -5975,7 +6008,7 @@ function JournalActivity(root, api, { replay } = {}) {
         </div>
         <div class="jw-next-slot"><p class="jw-status" aria-live="polite"></p><button class="jr-btn" data-jr="toReader" hidden>${JR_ICON.book}${esc(W.read)} ${ICON.chevron}</button></div>`
       : `
-        <div class="jw-spread-nav" hidden><button class="jr-arrow" data-spread="-1" aria-label="หน้าก่อนหน้า">${ICON.back}</button><span class="jw-spread-no"></span><button class="jr-arrow" data-spread="1" aria-label="หน้าถัดไป">${ICON.chevron}</button></div>
+        <div class="jw-spread-nav" hidden><button class="jr-arrow" data-spread="-1" aria-label="หน้าก่อนหน้า">${ICON.back}</button><span class="jw-spread-no" aria-live="polite"></span><button class="jr-arrow" data-spread="1" aria-label="หน้าถัดไป">${ICON.chevron}</button></div>
         <div class="jw-reader-talk"><img src="${C.assets.readerRabbit}" alt="กระต่ายนั่งหลับตายิ้ม เอียงหน้าอย่างผ่อนคลาย"><p class="jw-say jw-say-left"><b class="cr-sr">กระต่าย:</b>${esc(R.rabbit)}</p></div>
         <div class="jr-actions jr-row"><button class="jr-btn2" data-jr="replayWriting">${JR_ICON.replay}${esc(R.replay)}</button>
           <button class="jr-btn" data-jr="finish">${esc(R.next)} ${JR_ICON.check}</button></div>`;
@@ -5983,7 +6016,7 @@ function JournalActivity(root, api, { replay } = {}) {
       <div class="jw-desk">
         <img class="jw-bg" src="${D.image}" alt="สมุดบันทึกเปิดสองหน้าวางบนโต๊ะไม้ ข้างแก้วชาและแจกันดอกไม้">
         <div class="jw-map" role="document" aria-label="สมุดบันทึกของกระต่าย"></div>
-        <div class="jw-top">${plainHead()}${badge(sc === "writing" ? W.title : R.title)}${sc === "writing" ? `<p class="jw-lead">${esc(W.lead)}</p>` : ""}</div>
+        <div class="jw-top">${plainHead()}${badge(sc === "writing" ? W.title : R.title)}${sc === "writing" ? `<p class="jw-lead">${phrasesHTML(W.lead, W.leadPhrases)}</p>` : ""}</div>
         <div class="jw-bottom">${bottom}</div>
       </div></div>`;
   };
@@ -5992,7 +6025,7 @@ function JournalActivity(root, api, { replay } = {}) {
     const W = C.writing, pp = $('[data-jr="playPause"]', root); if (!pp) return;
     const done = S.isAnimationCompleted;
     pp.innerHTML = S.isAnimationPlaying ? `${JR_ICON.pause}<span>${esc(W.pause)}</span>` : `${JR_ICON.play}<span>${esc(W.resume)}</span>`;
-    pp.disabled = done; pp.setAttribute("aria-pressed", String(!S.isAnimationPlaying && !done));
+    pp.disabled = done; pp.hidden = done; pp.setAttribute("aria-pressed", String(!S.isAnimationPlaying && !done));
     $('[data-jr="skipAnim"]', root).disabled = done;
     $(".jw-status", root).textContent = done ? "" : S.isAnimationPlaying ? W.writingNow : W.paused;
     $(".jw-status", root).hidden = done;
@@ -6001,7 +6034,9 @@ function JournalActivity(root, api, { replay } = {}) {
   const syncSpread = (i, n) => {
     const nav = $(".jw-spread-nav", root); if (!nav) return;
     nav.hidden = n < 2; $(".jw-spread-no", root).textContent = `${i + 1} / ${n}`;
+    $(".jw-spread-no", root).setAttribute("aria-label", `หน้าที่ ${i + 1} จาก ${n}`);
     $('[data-spread="-1"]', root).disabled = i === 0; $('[data-spread="1"]', root).disabled = i >= n - 1;
+    nav.classList.toggle("has-more", i < n - 1);   // the next-page arrow stands out while more pages follow
   };
   const after = {
     braindump() { canvas = BrainDumpCanvas($(".jr-canvas-wrap", root), S, () => syncDraw()); parts.push(canvas); syncDraw(); },
