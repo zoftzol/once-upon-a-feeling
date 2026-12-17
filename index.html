@@ -4355,23 +4355,22 @@ const GR_STEPS = [
     rabbit: { frame1: "assets/grounding/listen-1-v2.webp", frame2: "assets/grounding/listen-2-v2.webp", w: 800, h: 1027, frameDuration: 650,   // Rabbit - Listening01 ⇄ 02
               alt: "กระต่ายนั่งหลับตา ขยับหูซ้ายขวาตั้งใจฟังเสียงรอบตัว" },
     maxLen: 80 },
-  { id: "smell", type: "smell", count: 2, title: "2 สิ่งที่ได้กลิ่น", hint: "ลองช่วยน้องสูดกลิ่นรอบตัวกันนะ", counter: "สิ่งที่ได้กลิ่น",
+  { id: "smell", type: "smell", count: 2, title: "2 สิ่งที่ได้กลิ่น", hint: "ลองช่วยกระต่ายสูดกลิ่นรอบตัวกันนะ", counter: "สิ่งที่ได้กลิ่น",
     doneLabel: "ครบแล้ว", bg: "assets/grounding/see-bg.webp",   // same riverside picture as Step 1
     holdMs: 2000, thinkMs: 1200, frameDuration: 650,
     // Sit(7) waiting · Sit(7) ⇄ Breathing(3) while held · Thinking01 → Thinking02; one shared crop, every frame's seat aligned
     rabbit: { w: 800, h: 826, foundTop: 3 / 826, frames: { sniff1: "assets/grounding/sniff-1-v2.webp", sniff2: "assets/grounding/sniff-2-v2.webp",
                                         think: "assets/grounding/think-1-v2.webp", found: "assets/grounding/think-2-v2.webp" } },
     // fixed order, never random
-    scents: [ { id: "flower", text: "ได้กลิ่นดอกไม้หอม ๆ ด้วย!", icon: "flower", phrases: ["ได้กลิ่นดอกไม้", "หอม ๆ ด้วย!"] },
-              { id: "soil",   text: "อ๋อ! ได้กลิ่นไอดินด้วยนี่นา!", icon: "leaf", phrases: ["ได้กลิ่นไอดิน", "ด้วยนี่นา!"] } ] },
-  { id: "taste", type: "taste", count: 1, title: "1 สิ่งที่รับรสได้", hint: "ลองช่วยน้องนึกถึงรสชาติที่ยังคงอยู่ในปากนะ", counter: "สิ่งที่รับรสได้",
-    doneLabel: "ครบแล้ว", bg: "assets/grounding/see-bg.webp", guide: "เลื่อนหมุดไปทางขวาเพื่อช่วยน้องนึกถึงรสชาติ",
+    scents: [ { id: "flower", text: "ได้กลิ่นดอกไม้หอม ๆ ด้วย!", icon: "flower" },
+              { id: "soil",   text: "อ๋อ! ได้กลิ่นไอดินด้วยนี่นา!", icon: "leaf" } ] },
+  { id: "taste", type: "taste", count: 1, title: "1 สิ่งที่รับรสได้", hint: "ลองนึกถึงรสชาติที่ยังคงอยู่ในปากนะ", counter: "สิ่งที่รับรสได้",
+    doneLabel: "ครบแล้ว", bg: "assets/grounding/see-bg.webp", guide: "เลื่อนหมุดไปทางขวาเพื่อช่วยกระต่ายนึกถึงรสชาติ",
     thinkMs: 1200, thumbLag: 110, rabbitLag: 260,   // ms time-constants: thumb trails the finger a little, the rabbit trails the thumb
     // Taste01 → Taste02 follows the thumb · Thinking01 → Thinking02 at the end; one shared crop, every frame's seat aligned
     rabbit: { w: 800, h: 842, foundTop: 3 / 842, frames: { lick1: "assets/grounding/lick-1-v2.webp", lick2: "assets/grounding/lick-2-v2.webp",
                                         think: "assets/grounding/taste-think-1.webp", found: "assets/grounding/taste-think-2.webp" } },
-    taste: { text: "อ๋อ... ยังรู้สึกได้ถึงรสชาติของแครอทที่กินไปเมื่อตอนกลางวันเลย!", icon: "carrot",
-             phrases: ["ยังรู้สึกได้ถึงรสชาติ", "ของแครอท", "ที่กินไป", "เมื่อตอนกลางวันเลย!"] } },
+    taste: { text: "อ๋อ... ยังรู้สึกได้ถึงรสชาติของแครอทที่กินไปเมื่อตอนกลางวันเลย!", icon: "carrot" } },
 ];
 
 function GroundingActivity(root, api) {
@@ -4692,7 +4691,7 @@ ${grProgress()}
         <p class="gr-astatus" aria-live="polite"></p>
         <div class="sm-controls">
           <button class="sm-hold" type="button"><span class="sm-fill" aria-hidden="true"></span><span class="sm-label">กดค้างเพื่อดมกลิ่น</span></button>
-          <button class="gr-link sm-tap" type="button" data-sm="tap">ไม่สะดวกกดค้าง? แตะเพื่อให้น้องดมเอง</button>
+          <button class="gr-link sm-tap" type="button" data-sm="tap">ไม่สะดวกกดค้าง? แตะเพื่อให้กระต่ายดมเอง</button>
           <button class="sm-again" type="button" data-sm="again" hidden>ลองดมอีกครั้ง</button>
           <button class="gr-next" data-gr="next" hidden>ต่อไป ${ICON.chevron}</button>
         </div>
@@ -4730,7 +4729,7 @@ ${grProgress()}
       hold.style.setProperty("--p", p);
       if (p >= 1 && !hold.classList.contains("is-ready")) {
         hold.classList.add("is-ready");
-        if (!smAuto) { $(".sm-label", root).textContent = "ปล่อยได้เลย"; $(".gr-astatus", root).textContent = "ปล่อยปุ่มเพื่อดูว่าน้องได้กลิ่นอะไร"; }
+        if (!smAuto) { $(".sm-label", root).textContent = "ปล่อยได้เลย"; $(".gr-astatus", root).textContent = "ปล่อยปุ่มเพื่อดูว่ากระต่ายได้กลิ่นอะไร"; }
       }
       if (sm.isHolding) smRaf = requestAnimationFrame(tick);
     };
@@ -4771,15 +4770,15 @@ ${grProgress()}
     hold.hidden = s === "discovery"; hold.disabled = s === "thinking";
     hold.classList.toggle("is-pressed", s === "sniffing");
     if (s !== "sniffing") { hold.classList.remove("is-ready"); hold.style.setProperty("--p", 0); }
-    $(".sm-label", root).textContent = s === "thinking" ? "น้องกำลังคิด…" : s === "sniffing" ? (hold.classList.contains("is-ready") && !smAuto ? "ปล่อยได้เลย" : "กำลังดมกลิ่น…") : "กดค้างเพื่อดมกลิ่น";
+    $(".sm-label", root).textContent = s === "thinking" ? "กระต่ายกำลังคิด…" : s === "sniffing" ? (hold.classList.contains("is-ready") && !smAuto ? "ปล่อยได้เลย" : "กำลังดมกลิ่น…") : "กดค้างเพื่อดมกลิ่น";
     tap.hidden = s === "discovery"; tap.disabled = s !== "idle";
     again.hidden = !(s === "discovery" && !done);
     nx.hidden = !(s === "discovery" && done); nx.disabled = !done; nx.classList.toggle("is-ready", done);
-    status.textContent = { idle: n ? "" : "กดปุ่มค้างไว้สักครู่ แล้วปล่อย", sniffing: smAuto ? "น้องกำลังสูดกลิ่น…" : "กดค้างไว้ น้องกำลังสูดกลิ่น…",
-      thinking: "น้องกำลังคิดว่าได้กลิ่นอะไร…", discovery: done ? `ได้กลิ่นครบ ${st.count} อย่างแล้ว` : "" }[s];
+    status.textContent = { idle: n ? "" : "กดปุ่มค้างไว้สักครู่ แล้วปล่อย", sniffing: smAuto ? "กระต่ายกำลังสูดกลิ่น…" : "กดค้างไว้ กระต่ายกำลังสูดกลิ่น…",
+      thinking: "กระต่ายกำลังคิดว่าได้กลิ่นอะไร…", discovery: done ? `ได้กลิ่นครบ ${st.count} อย่างแล้ว` : "" }[s];
     if (s === "discovery") {
       const sc = st.scents.find(x => x.id === sm.discoveredScents[n - 1]);
-      if (fresh || !slot.firstElementChild) slot.innerHTML = `<p class="sm-card ${fresh && !reduce() ? "is-in" : ""}">${SICON[sc.icon] || ""}<span>${sc.phrases ? phrasesHTML(sc.text, sc.phrases) : esc(sc.text)}</span></p>`;
+      if (fresh || !slot.firstElementChild) slot.innerHTML = `<p class="sm-card ${fresh && !reduce() ? "is-in" : ""}">${SICON[sc.icon] || ""}<span>${esc(sc.text)}</span></p>`;
       placePop();
     } else if (s === "idle") slot.innerHTML = "";
   };
@@ -4812,7 +4811,7 @@ ${grProgress()}
         </div>
         <p class="gr-astatus" aria-live="polite"></p>
         <div class="tt-controls">
-          <div class="tt-track" role="slider" tabindex="0" aria-label="${esc(st.guide)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="tt-track" role="slider" tabindex="0" aria-label="เลื่อนหมุดไปทางขวาเพื่อช่วยกระต่ายนึกถึงรสชาติ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <span class="tt-fill" aria-hidden="true"></span><span class="tt-goal" aria-hidden="true">${SICON.carrot}</span>
             <span class="tt-thumb" aria-hidden="true"></span>
           </div>
@@ -4908,9 +4907,9 @@ ${grProgress()}
     $(".tt-step", root).hidden = locked;
     $(".tt-guide", root).hidden = s === "discovery";
     const fin = $(".tt-finish", root); fin.hidden = s !== "discovery"; fin.classList.toggle("is-ready", s === "discovery");
-    $(".gr-astatus", root).textContent = { idle: "", dragging: "", thinking: "น้องกำลังคิดว่าเป็นรสชาติอะไร…", discovery: "ทำครบทั้ง 5 ขั้นแล้ว" }[s];
+    $(".gr-astatus", root).textContent = { idle: "", dragging: "", thinking: "กระต่ายกำลังคิดว่าเป็นรสชาติอะไร…", discovery: "ทำครบทั้ง 5 ขั้นแล้ว" }[s];
     const slot = $(".sm-slot", root);
-    if (s === "discovery") { if (fresh || !slot.firstElementChild) slot.innerHTML = `<p class="sm-card ${fresh && !reduce() ? "is-in" : ""}">${SICON[st.taste.icon]}<span>${phrasesHTML(st.taste.text, st.taste.phrases)}</span></p>`; placePop(); }
+    if (s === "discovery") { if (fresh || !slot.firstElementChild) slot.innerHTML = `<p class="sm-card ${fresh && !reduce() ? "is-in" : ""}">${SICON[st.taste.icon]}<span>${esc(st.taste.text)}</span></p>`; placePop(); }
     else slot.innerHTML = "";
   };
 
