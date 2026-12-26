@@ -382,6 +382,15 @@ button.tarot-tile:active{transform:scale(.95)}
 .tarot-ico img:first-child{left:0;transform:rotate(-13deg)}
 .tarot-ico img:last-child{right:0;transform:rotate(11deg)}
 .map-hud .map-tarot-ico{position:absolute;top:0;right:max(12px, env(safe-area-inset-right,0px))}
+/* sound-effects on/off: the same cream tile as the tarot shortcut, mirrored to the top-left corner */
+.sfx-btn{width:48px;height:48px;border-radius:16px;background:rgba(254,246,225,.95);box-shadow:0 2px 6px rgba(110,59,36,.18), inset 0 0 0 1.5px #EBC98A;color:#8A5A3C;transition:transform .12s}
+.sfx-btn:active{transform:scale(.92)}
+.sfx-btn svg{width:24px;height:24px}
+.sfx-btn[aria-pressed="false"]{color:#B49A82}
+.welcome .w-sfx{position:absolute;top:max(10px, env(safe-area-inset-top,0px));left:max(12px, env(safe-area-inset-left,0px));z-index:2}
+.map-hud .map-sfx{position:absolute;top:0;left:max(12px, env(safe-area-inset-left,0px));pointer-events:auto}
+@media (max-width:360px){.map-hud .map-sfx{width:44px;height:44px}}
+@media (max-width:340px){.map-hud .map-count{padding-left:9px;padding-right:9px}}   /* 320 px: the counter pill clears both corner buttons */
 @media (max-width:360px){.map-hud .map-tarot-ico{width:44px;height:44px}}   /* stays clear of the logo on narrow phones */
 .tarot-dialog.no-nav .tarot-stage{bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 .tarot-dialog.no-nav .tarot-scrim{background:rgba(255,250,238,.22)}
@@ -2547,6 +2556,7 @@ const Screens = {
     const el = h(`
       <section class="view welcome welcome2" aria-labelledby="w-title">
         <button class="icon-btn menu-btn tarot-btn" data-action="tarot" aria-label="เปิดคอลเลกชันไพ่ทาโรต์" aria-haspopup="dialog">${TAROT_ICON}</button>
+        ${Sfx.toggleHTML("w-sfx")}
         <div class="w2-stage">
           <h1 class="w2-title" id="w-title"><img src="assets/welcome2/title-v3.webp" width="1000" height="612" alt="Once Upon a Feeling — กาลครั้งหนึ่งของความรู้สึก"></h1>
           <div class="w2-pair">
@@ -2566,6 +2576,7 @@ const Screens = {
       if (b.dataset.action === "start") {
         b.classList.add("is-pressed"); b.disabled = true;
         Visit.mark();                                   // first press makes the visitor "returning" next time
+        if (!returning) Sfx.play("card");               // the story begins
         Router.go(returning ? "map" : "story");         // returning → map (all rewards kept); first visit → story from the start
       }
     });
@@ -2671,7 +2682,7 @@ const Screens = {
       <section class="view map with-nav" aria-label="แผนที่กิจกรรม">
         <div class="map-hud">
           <p class="map-count" aria-label="จำนวนกิจกรรมที่เรียนรู้แล้ว ${done} จาก ${TOTAL_STICKERS}">จำนวนกิจกรรมที่เรียนรู้ ${done}/${TOTAL_STICKERS}</p>
-          <button class="icon-btn tarot-btn map-tarot-ico" data-action="tarot" aria-haspopup="dialog" aria-label="เปิดคอลเลกชันไพ่ทาโรต์ สะสมแล้ว ${Store.tarotCount()} จาก ${TOTAL_STICKERS} ใบ">${TAROT_ICON}</button>
+          ${Sfx.toggleHTML("map-sfx")}<button class="icon-btn tarot-btn map-tarot-ico" data-action="tarot" aria-haspopup="dialog" aria-label="เปิดคอลเลกชันไพ่ทาโรต์ สะสมแล้ว ${Store.tarotCount()} จาก ${TOTAL_STICKERS} ใบ">${TAROT_ICON}</button>
         </div>
         <div class="vmap" role="group" aria-label="เส้นทางกิจกรรม ${TOTAL_STICKERS} เทคนิค">
           <header class="vlogo"><h1><!-- logo art: assets/welcome2/title-v3.webp (Once_Upon_A_Feeling.png) --><img src="assets/welcome2/title-v3.webp" width="1000" height="612" alt="Once Upon a Feeling — กาลครั้งหนึ่งของความรู้สึก"></h1></header>
@@ -2747,7 +2758,7 @@ const Screens = {
         </div>
       </section>`);
     const api = {
-      markComplete() { const was = Store.activity(a.id); Store.setActivity(a.id, "completed"); if (was !== "completed") Router.flash.justCompleted = a.id; },   // never unlocks twice
+      markComplete() { Sfx.play("success"); const was = Store.activity(a.id); Store.setActivity(a.id, "completed"); if (was !== "completed") Router.flash.justCompleted = a.id; },   // never unlocks twice
       complete() { api.markComplete(); Router.go("map"); },
       exit() { Router.go("map"); },
     };
@@ -2943,7 +2954,7 @@ function TarotCard(cardId, { onFlip, onClose } = {}) {
   const flip = () => {
     if (busy) return;                                  // ignore rapid repeat taps mid-flip
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    busy = true; flipped = !flipped;
+    busy = true; flipped = !flipped; Sfx.play("card");
     inner.style.transform = flipped ? "rotateY(180deg)" : "rotateY(0deg)";    // open: 0 → 180 (L→R) · return: 180 → 0 (R→L)
     card.classList.remove("is-flipping", "to-back", "to-front"); void card.offsetWidth;
     card.classList.add("is-flipping", flipped ? "to-back" : "to-front");
@@ -3048,6 +3059,7 @@ const TarotLayer = {
     (first || el).focus({ preventScroll: true });
   },
   openCard(cardId, opts = {}) {
+    Sfx.play(opts.isNew ? "reward" : "card");
     if (!TAROT_CARDS[cardId] || !Store.tarotUnlocked(cardId)) return;   // locked cards can never be viewed
     const c = TAROT_CARDS[cardId];
     const hint = (flipped) => flipped ? "ด้านหลัง: คำอธิบายเทคนิค" : "ด้านหน้า · กดปุ่มพลิกเพื่อดูคำอธิบาย";
@@ -3065,6 +3077,7 @@ const TarotLayer = {
     if (opts.isNew) $("#announcer").textContent = `ได้รับไพ่ทาโรต์ ${c.roman} ${c.title} แล้ว กดปุ่มพลิกเพื่อดูคำอธิบาย`;
   },
   openCollection(opts = {}) {
+    Sfx.play("card");
     const tiles = ACTIVITY_ORDER.map(id => {
       const c = TAROT_CARDS[id], a = ACTIVITIES.find(x => x.id === id);
       return Store.tarotUnlocked(id)
@@ -3173,6 +3186,7 @@ const FINAL_CELEBRATION = {
 const FinalCelebration = {
   timers: [],
   open({ opener, scrollHost, first = false } = {}) {
+    if (first) Sfx.play("reward");   // all six learned (re-opened later from the collection → just the popup sound)
     if (!Store.allCompleted()) return;                       // never before all six are done
     if (document.querySelector("#tarot .fc")) return;       // no duplicate popups / animations
     if (first) Store.markFinalCelebrationSeen();             // flag first: it can't auto-open twice even if interrupted
@@ -3453,6 +3467,121 @@ const Nav = {
 };
 
 /* =========================================================
+   7b. SOUND EFFECTS  — one small manager for short UI sounds (no music / ambience here; Grounding keeps its own player)
+   Sounds play only in answer to the player's own actions, never on page load (nothing is audible before the first
+   tap or key press). One action → one sound: an event's own sound (popup, card, retry, success, reward) replaces the
+   button tap of that same action, and a stronger sound stops a weaker one started in the same moment.
+   Drags, long presses, scrolling and pointer moves never tap. The on/off choice is kept in localStorage.
+   To add a sound later: put the file in assets/audio/ui/, add a line to SFX, call Sfx.play("name").
+   ========================================================= */
+const SFX_KEY = "onceUponAFeeling.sfx.v1";
+// gain = playback level that brings each file to about the same soft loudness (≈ −27 dBFS at its loudest 50 ms;
+// tap a little lower because it is the most frequent). Files are used exactly as supplied.
+const SFX = {
+  tap:     { src: "assets/audio/ui/tap.wav",           gain: 0.12,  pri: 1 },   // buttons, tools, colours, options
+  pop:     { src: "assets/audio/ui/pop.wav",           gain: 0.15,  pri: 2 },   // a popup / tutorial / guide / message box opens
+  card:    { src: "assets/audio/ui/cardSlide1.ogg",    gain: 0.22,  pri: 3 },   // flip a card, open the card collection, start the story
+  retry:   { src: "assets/audio/ui/back_001.ogg",      gain: 0.42,  pri: 3 },   // a card dropped in the wrong box: try again
+  success: { src: "assets/audio/ui/success-chime.ogg", gain: 0.155, pri: 4 },   // an activity is completed
+  reward:  { src: "assets/audio/ui/sparkle.wav",       gain: 0.29,  pri: 5 },   // a new card / reward is unlocked
+};
+const SFX_WINDOW = 300;   // ms: sounds this close together belong to one action
+const SFX_TAP_SEL = 'button:not([role="slider"]), a[href], [role="button"], [role="tab"], [role="radio"], [role="option"], [role="menuitem"], [role="switch"], label, summary, input[type="checkbox"], input[type="radio"]';
+const SFX_POPUP_SEL = '[role="dialog"]:not(.menu-panel), [role="alertdialog"], .jw-scrollhint';
+const SFX_ICON = {
+  on:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+};
+const Sfx = {
+  enabled: true, ctx: null, raw: {}, buf: {}, decoding: null, voices: [], recent: [], log: [], down: null,
+  init() {
+    try { const v = JSON.parse(localStorage.getItem(SFX_KEY) || "null"); if (v && typeof v.enabled === "boolean") this.enabled = v.enabled; } catch (e) {}
+    const unlock = () => this.unlock();
+    ["pointerdown", "keydown", "touchend"].forEach(t => document.addEventListener(t, unlock, { capture: true, passive: true }));
+    document.addEventListener("pointerdown", (e) => { this.down = { x: e.clientX, y: e.clientY, t: performance.now() }; }, { capture: true, passive: true });
+    document.addEventListener("click", (e) => this.onClick(e), true);
+    document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-sfx-toggle]")) this.setEnabled(!this.enabled); });
+    this.watchPopups();
+    setTimeout(() => this.fetchAll(), 1500);   // small files, fetched once; decoded on the first tap
+  },
+  fetchAll() {
+    if (this.fetching) return this.fetching;
+    return (this.fetching = Promise.all(Object.entries(SFX).map(([k, s]) =>
+      fetch(s.src).then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { if (b) this.raw[k] = b; }).catch(() => {}))));
+  },
+  unlock() {   // audio may only start inside a user gesture: create / resume the context there
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      try { this.ctx = new AC(); } catch (e) { return; }
+    }
+    if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+    if (!this.decoding) this.decoding = this.fetchAll().then(() => Promise.all(Object.keys(SFX).map(k => this.raw[k] &&
+      new Promise(res => this.ctx.decodeAudioData(this.raw[k].slice(0), b => { this.buf[k] = b; res(); }, () => res())))));   // a format the browser cannot decode just stays silent
+  },
+  setEnabled(on) {
+    this.enabled = !!on;
+    try { localStorage.setItem(SFX_KEY, JSON.stringify({ enabled: this.enabled })); } catch (e) {}
+    if (!this.enabled) this.voices.slice().forEach(v => this.stopVoice(v));
+    document.querySelectorAll("[data-sfx-toggle]").forEach(b => Sfx.paintToggle(b));
+  },
+  toggleHTML(extra = "") {
+    return `<button class="icon-btn sfx-btn ${extra}" data-sfx-toggle aria-pressed="${this.enabled}" aria-label="เสียงประกอบ ${this.enabled ? "เปิดอยู่" : "ปิดอยู่"}">${this.enabled ? SFX_ICON.on : SFX_ICON.off}</button>`;
+  },
+  paintToggle(b) {
+    b.setAttribute("aria-pressed", String(this.enabled)); b.setAttribute("aria-label", `เสียงประกอบ ${this.enabled ? "เปิดอยู่" : "ปิดอยู่"}`);
+    b.innerHTML = this.enabled ? SFX_ICON.on : SFX_ICON.off;
+  },
+  onClick(e) {   // generic tap for buttons and options; an event-specific sound of the same action replaces it
+    if (!e.isTrusted) return;
+    const t = e.target.closest && e.target.closest(SFX_TAP_SEL);
+    if (!this.enabled && !(t && t.hasAttribute("data-sfx-toggle"))) return;   // the on/off button itself confirms "on" with a tap
+    if (!t || t.disabled || t.getAttribute("aria-disabled") === "true" || t.closest("[data-sfx=off]")) return;
+    const d = this.down, now = performance.now();
+    if (d && e.detail > 0 && (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || now - d.t > 700)) return;   // end of a drag / long press
+    requestAnimationFrame(() => setTimeout(() => this.play("tap"), 0));   // after this action's popup check has run
+  },
+  watchPopups() {   // any popup, tutorial, guide or message box that becomes visible → pop (unless a stronger sound already played)
+    const open = new WeakSet(); let queued = false;
+    const visible = (d) => d.getClientRects().length > 0 && getComputedStyle(d).visibility !== "hidden" && !d.closest("[hidden]");
+    const scan = () => {
+      queued = false; let fresh = false;
+      document.querySelectorAll(SFX_POPUP_SEL).forEach(d => {
+        const v = visible(d);
+        if (v && !open.has(d)) { open.add(d); fresh = true; } else if (!v && open.has(d)) open.delete(d);
+      });
+      if (fresh) this.play("pop");
+    };
+    new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(scan); } })
+      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "aria-hidden"] });
+  },
+  play(name) {
+    const s = SFX[name]; if (!s || !this.enabled || !this.ctx) return;   // no context yet = no user gesture yet = silent
+    const now = performance.now();
+    this.recent = this.recent.filter(r => now - r.t < 1000);
+    if (this.recent.some(r => r.pri > s.pri && now - r.t < SFX_WINDOW)) return;    // a stronger sound already answered this action
+    if (this.recent.some(r => r.name === name && now - r.t < 90)) return;          // the same sound twice for one action
+    this.voices.slice().forEach(v => { if (v.pri < s.pri && (now - v.t < SFX_WINDOW || s.pri >= 4)) this.stopVoice(v); });
+    this.recent.push({ name, pri: s.pri, t: now });
+    const start = () => {
+      const b = this.buf[name]; if (!b || !this.enabled) return;
+      if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+      const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+      src.buffer = b; g.gain.value = s.gain; src.connect(g); g.connect(this.ctx.destination);
+      const v = { name, pri: s.pri, t: now, src, g };
+      src.onended = () => { this.voices = this.voices.filter(x => x !== v); };
+      this.voices.push(v); src.start();
+      this.log.push({ name, t: Math.round(now) }); if (this.log.length > 60) this.log.shift();
+    };
+    if (this.buf[name]) start();
+    else if (this.decoding) { const t0 = now; this.decoding.then(() => { if (performance.now() - t0 < 250) start(); }); }   // first tap: decoding finishes within a few ms
+  },
+  stopVoice(v) {
+    try { const t = this.ctx.currentTime; v.g.gain.setTargetAtTime(0, t, 0.015); v.src.stop(t + 0.08); } catch (e) {}
+    this.voices = this.voices.filter(x => x !== v);
+  },
+};
+
+/* =========================================================
    8. BOOT  — splash + 7 s rabbit-and-turtle loading bar, then one fade to the first screen
    ========================================================= */
 function preload(srcs) {
@@ -3493,7 +3622,7 @@ async function boot() {
   if (booted) return; booted = true;
   // Reset only the startup navigation state: drop any saved #route so a refresh can't skip Welcome. Progress is untouched.
   if (location.hash && location.hash !== "#welcome") { try { history.replaceState(null, "", location.pathname + location.search + "#welcome"); } catch (e) {} }
-  Store.load(); Menu.init(); Nav.init(); ActivityPreviewModal.init(); TarotLayer.init(); Router.init();
+  Store.load(); Sfx.init(); Menu.init(); Nav.init(); ActivityPreviewModal.init(); TarotLayer.init(); Router.init();
   const splash = $("#splash");
   const assetsReady = preload(CRITICAL_ASSETS);   // starts loading now, in parallel with the 7 s bar
   await SplashLoader.start();                       // 0 → 100% over SPLASH_MS (linear)
@@ -3509,6 +3638,7 @@ async function boot() {
 window.AngerGame = {
   registerActivity(id, render, opts = {}) { ActivityModules[id] = { render, ...opts }; },
   progress: () => JSON.parse(JSON.stringify(Store.state)),
+  sfx: { log: () => Sfx.log.slice(), enabled: () => Sfx.enabled },   // testing: sounds actually started
   activities: ACTIVITIES.map(a => ({ id: a.id, name: a.name })),
 };
 /* =========================================================
@@ -5519,6 +5649,7 @@ function CognitiveRestructuringGame(root, api, { replay } = {}) {
       root.querySelectorAll(".cr-panel [data-card]").forEach(b => b.setAttribute("aria-pressed", "false"));
       $(".cr-panel", root) && $(".cr-panel", root).classList.remove("has-selection");
       const f = $(".cr-feedback", root); if (f) f.innerHTML = `<b>${esc(D.wrongDrop)}</b>`;
+      Sfx.play("retry");
       const el = root.querySelector(`[data-card="${id}"]`);
       if (el) { el.classList.remove("is-shake"); setTimeout(() => el.isConnected && el.classList.add("is-shake"), 260); setTimeout(() => el.classList.remove("is-shake"), 760); }   // after the glide home
       return false;
