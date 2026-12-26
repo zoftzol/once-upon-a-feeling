@@ -2609,12 +2609,13 @@ const Screens = {
         </div>
         ${revisit ? '<img class="story-flowers" src="assets/story-flowers.webp" alt="" aria-hidden="true">' : ""}
       </section>`);
-    let io, coverIo;
+    let io, coverIo, pageIo, page = -1, lastTurn = 0;
     el.addEventListener("click", (e) => {
       const b = e.target.closest("[data-action]"); if (!b) return;
       if (b.dataset.action === "skip") { Store.setStory("skipped"); Router.go("bridge"); }
       if (b.dataset.action === "read-start") {   // optional shortcut; normal manual scrolling still works
         const first = $(".panels", el), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        Sfx.play("card"); lastTurn = performance.now() + 900;   // the turn to page 1 sounds now; the glide that follows stays quiet
         el.scrollTo({ top: first.offsetTop - 8, behavior: reduce ? "auto" : "smooth" });
       }
       if (b.dataset.action === "finish") { b.disabled = true; Store.setStory("completed"); Router.go("bridge"); }
@@ -2628,8 +2629,16 @@ const Screens = {
         const end = $("#story-end", el);
         io = new IntersectionObserver((ents) => { if (ents.some(x => x.isIntersecting)) { end.classList.add("is-shown"); io.disconnect(); } }, { root: el, threshold: .25 });
         io.observe(end);
+        // page-turn sound: when a new picture reaches the middle of the screen (a soft card slide, at most one every 0.7 s)
+        const pics = [...el.querySelectorAll(".panels .panel")];
+        pageIo = new IntersectionObserver((ents) => ents.forEach(x => {
+          const i = pics.indexOf(x.target); if (!x.isIntersecting || i === page) return;
+          page = i; const now = performance.now(); if (now - lastTurn < 700) return;
+          lastTurn = now; Sfx.play("card");
+        }), { root: el, rootMargin: "-45% 0px -54% 0px", threshold: 0 });
+        pics.forEach(p => pageIo.observe(p));
       },
-      onHide() { io && io.disconnect(); coverIo && coverIo.disconnect(); },
+      onHide() { io && io.disconnect(); coverIo && coverIo.disconnect(); pageIo && pageIo.disconnect(); },
     };
   },
 
@@ -3186,7 +3195,6 @@ const FINAL_CELEBRATION = {
 const FinalCelebration = {
   timers: [],
   open({ opener, scrollHost, first = false } = {}) {
-    if (first) Sfx.play("reward");   // all six learned (re-opened later from the collection → just the popup sound)
     if (!Store.allCompleted()) return;                       // never before all six are done
     if (document.querySelector("#tarot .fc")) return;       // no duplicate popups / animations
     if (first) Store.markFinalCelebrationSeen();             // flag first: it can't auto-open twice even if interrupted
@@ -3199,7 +3207,7 @@ const FinalCelebration = {
     }).join("");
     const names = ACTIVITY_ORDER.map(id => { const c = TAROT_CARDS[id]; return `<li><b>${c.roman}</b> ${esc(c.title)}</li>`; }).join("");
     const el = h(`
-      <div class="tarot-dialog fc ${reduce ? "is-static is-complete is-ready" : ""}" role="dialog" aria-modal="true" aria-labelledby="fc-title"
+      <div class="tarot-dialog fc ${reduce ? "is-static is-complete is-ready" : ""}" role="dialog" aria-modal="true" aria-labelledby="fc-title" data-sfx-quiet
         style="--d0:${T.cardsStart}ms;--step:${T.cardStep}ms;--dur:${T.cardDur}ms;--msg:${T.complete + 100}ms">
         <div class="tarot-scrim fc-scrim"></div>
         <div class="tarot-stage">
@@ -3221,9 +3229,12 @@ const FinalCelebration = {
         </div>
       </div>`);
     const ready = () => { el.classList.add("is-complete", "is-ready"); el.querySelectorAll(".fc-card").forEach(b => b.disabled = false); };
-    if (reduce) ready();
+    // sound: a soft card slide as each of the six cards is laid down (in step with its own animation), then, the first
+    // time only, the magic sparkle once the row is complete and glows — after the last card, so the two never overlap
+    el.addEventListener("animationstart", (e) => { if (e.animationName === "fc-card-in") Sfx.play("card", { cut: true, level: 0.8 }); });
+    if (reduce) { ready(); Sfx.play(first ? "finale" : "card"); }
     else {
-      this.timers.push(setTimeout(() => el.classList.add("is-complete"), T.complete));
+      this.timers.push(setTimeout(() => { el.classList.add("is-complete"); if (first && el.isConnected) Sfx.play("finale"); }, T.complete));
       this.timers.push(setTimeout(ready, T.ready));          // cards become tappable once the entrance has finished
     }
     TarotLayer._push(el, { opener, scrollHost });
@@ -3356,7 +3367,7 @@ const CompletedActivityPopup = {
     };
     el.addEventListener("click", (e) => {
       const b = e.target.closest("[data-cap]"); if (!b) return;
-      if (b.dataset.cap === "summary") switchTo("tarotSummary", ".tarot-ctl");
+      if (b.dataset.cap === "summary") { Sfx.play("card"); switchTo("tarotSummary", ".tarot-ctl"); }
       if (b.dataset.cap === "back") switchTo("completedSticker", "[data-cap=summary]");
       if (b.dataset.cap === "replay") { TarotLayer.close({ restoreFocus: false }); onReplay && onReplay(); }   // progress untouched
     });
@@ -3473,6 +3484,8 @@ const Nav = {
    button tap of that same action, and a stronger sound stops a weaker one started in the same moment.
    Drags, long presses, scrolling and pointer moves never tap. The on/off choice is kept in localStorage.
    To add a sound later: put the file in assets/audio/ui/, add a line to SFX, call Sfx.play("name").
+   Ogg files carry an .m4a copy (alt) for browsers without Ogg (older Safari): only the one format the browser can play
+   is fetched and decoded. Looping sounds (drawing) use Sfx.loop(). Sources and conversions: assets/audio/ui/SOUND-CREDITS.md
    ========================================================= */
 const SFX_KEY = "onceUponAFeeling.sfx.v1";
 // gain = playback level that brings each file to about the same soft loudness (≈ −27 dBFS at its loudest 50 ms;
@@ -3480,14 +3493,17 @@ const SFX_KEY = "onceUponAFeeling.sfx.v1";
 const SFX = {
   tap:     { src: "assets/audio/ui/tap.wav",           gain: 0.12,  pri: 1 },   // buttons, tools, colours, options
   pop:     { src: "assets/audio/ui/pop.wav",           gain: 0.15,  pri: 2 },   // a popup / tutorial / guide / message box opens
-  card:    { src: "assets/audio/ui/cardSlide1.ogg",    gain: 0.22,  pri: 3 },   // flip a card, open the card collection, start the story
-  retry:   { src: "assets/audio/ui/back_001.ogg",      gain: 0.42,  pri: 3 },   // a card dropped in the wrong box: try again
-  success: { src: "assets/audio/ui/success-chime.ogg", gain: 0.155, pri: 4 },   // an activity is completed
+  card:    { src: "assets/audio/ui/cardSlide1.ogg",    alt: "assets/audio/ui/cardSlide1.m4a",    gain: 0.22,  pri: 3 },   // cards, the collection, story pages, the end-game card row
+  retry:   { src: "assets/audio/ui/back_001.ogg",      alt: "assets/audio/ui/back_001.m4a",      gain: 0.42,  pri: 3 },   // a card dropped in the wrong box: try again
+  success: { src: "assets/audio/ui/success-chime.ogg", alt: "assets/audio/ui/success-chime.m4a", gain: 0.155, pri: 4 },   // an activity is completed
   reward:  { src: "assets/audio/ui/sparkle.wav",       gain: 0.29,  pri: 5 },   // a new card / reward is unlocked
+  finale:  { src: "assets/audio/ui/magic-sparkle.mp3", gain: 0.27,  pri: 6 },   // all six learned: the ending, once
+  // pencil on paper while drawing in Brain Dump. loop = a 9 s stretch that starts and ends in a silent gap, so it repeats seamlessly
+  draw:    { src: "assets/audio/ui/OBJWrite_Pencil_ID_0221_BigSoundBank.com.mp3", gain: 0.35, pri: 0, loop: [1.78, 10.78] },
 };
 const SFX_WINDOW = 300;   // ms: sounds this close together belong to one action
 const SFX_TAP_SEL = 'button:not([role="slider"]), a[href], [role="button"], [role="tab"], [role="radio"], [role="option"], [role="menuitem"], [role="switch"], label, summary, input[type="checkbox"], input[type="radio"]';
-const SFX_POPUP_SEL = '[role="dialog"]:not(.menu-panel), [role="alertdialog"], .jw-scrollhint';
+const SFX_POPUP_SEL = '[role="dialog"]:not(.menu-panel):not([data-sfx-quiet]), [role="alertdialog"], .jw-scrollhint';   // data-sfx-quiet: the popup brings its own sounds
 const SFX_ICON = {
   on:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
   off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
@@ -3504,19 +3520,37 @@ const Sfx = {
     this.watchPopups();
     setTimeout(() => this.fetchAll(), 1500);   // small files, fetched once; decoded on the first tap
   },
+  canOgg() {   // window.__ANGER_SFX_FORMAT ("ogg" | "m4a") is a testing hook only
+    if (this.ogg === undefined) {
+      let ok = false; try { ok = !!document.createElement("audio").canPlayType('audio/ogg; codecs="vorbis"'); } catch (e) {}
+      this.ogg = window.__ANGER_SFX_FORMAT ? window.__ANGER_SFX_FORMAT === "ogg" : ok;
+    }
+    return this.ogg;
+  },
+  srcOf(s) { return s.alt && !this.canOgg() ? s.alt : s.src; },
+  load(src) { return fetch(src).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null); },
   fetchAll() {
     if (this.fetching) return this.fetching;
-    return (this.fetching = Promise.all(Object.entries(SFX).map(([k, s]) =>
-      fetch(s.src).then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { if (b) this.raw[k] = b; }).catch(() => {}))));
+    this.used = {};
+    return (this.fetching = Promise.all(Object.entries(SFX).map(([k, s]) => { this.used[k] = this.srcOf(s);
+      return this.load(this.used[k]).then(b => { if (b) this.raw[k] = b; }); })));
   },
+  decode(b) { return new Promise(res => { try { this.ctx.decodeAudioData(b.slice(0), res, () => res(null)); } catch (e) { res(null); } }); },
   unlock() {   // audio may only start inside a user gesture: create / resume the context there
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       try { this.ctx = new AC(); } catch (e) { return; }
     }
     if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
-    if (!this.decoding) this.decoding = this.fetchAll().then(() => Promise.all(Object.keys(SFX).map(k => this.raw[k] &&
-      new Promise(res => this.ctx.decodeAudioData(this.raw[k].slice(0), b => { this.buf[k] = b; res(); }, () => res())))));   // a format the browser cannot decode just stays silent
+    if (!this.decoding) this.decoding = this.fetchAll().then(() => Promise.all(Object.keys(SFX).map(async k => {
+      const s = SFX[k]; let b = this.raw[k] ? await this.decode(this.raw[k]) : null;
+      if (!b && s.alt) {   // the browser claimed the format but could not decode it: try the other copy once
+        const other = this.used[k] === s.src ? s.alt : s.src, raw = await this.load(other);
+        if (raw) { b = await this.decode(raw); if (b) this.used[k] = other; }
+      }
+      if (b) this.buf[k] = b;   // still nothing: this sound just stays silent
+      delete this.raw[k];
+    })));
   },
   setEnabled(on) {
     this.enabled = !!on;
@@ -3554,19 +3588,20 @@ const Sfx = {
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(scan); } })
       .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "aria-hidden"] });
   },
-  play(name) {
+  // opts.cut: a new copy replaces one still sounding (rhythmic repeats never pile up); opts.level: scales this play's gain
+  play(name, opts = {}) {
     const s = SFX[name]; if (!s || !this.enabled || !this.ctx) return;   // no context yet = no user gesture yet = silent
     const now = performance.now();
     this.recent = this.recent.filter(r => now - r.t < 1000);
     if (this.recent.some(r => r.pri > s.pri && now - r.t < SFX_WINDOW)) return;    // a stronger sound already answered this action
     if (this.recent.some(r => r.name === name && now - r.t < 90)) return;          // the same sound twice for one action
-    this.voices.slice().forEach(v => { if (v.pri < s.pri && (now - v.t < SFX_WINDOW || s.pri >= 4)) this.stopVoice(v); });
+    this.voices.slice().forEach(v => { if (!v.loop && ((v.pri < s.pri && (now - v.t < SFX_WINDOW || s.pri >= 4)) || (opts.cut && v.name === name))) this.stopVoice(v); });
     this.recent.push({ name, pri: s.pri, t: now });
     const start = () => {
       const b = this.buf[name]; if (!b || !this.enabled) return;
       if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
       const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
-      src.buffer = b; g.gain.value = s.gain; src.connect(g); g.connect(this.ctx.destination);
+      src.buffer = b; g.gain.value = s.gain * (opts.level || 1); src.connect(g); g.connect(this.ctx.destination);
       const v = { name, pri: s.pri, t: now, src, g };
       src.onended = () => { this.voices = this.voices.filter(x => x !== v); };
       this.voices.push(v); src.start();
@@ -3574,6 +3609,30 @@ const Sfx = {
     };
     if (this.buf[name]) start();
     else if (this.decoding) { const t0 = now; this.decoding.then(() => { if (performance.now() - t0 < 250) start(); }); }   // first tap: decoding finishes within a few ms
+  },
+  // A held, looping sound (drawing). handle.move() on each real movement: starts it once, keeps it up while moving and
+  // lets it fade when the hand pauses; handle.stop() on lift fades it out at once. Never restarted per pointermove.
+  loop(name) {
+    const s = SFX[name], self = this; let v = null, on = false, idle = 0;
+    const ramp = (to, tc) => { const p = v.g.gain, t = self.ctx.currentTime;
+      if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); }
+      p.setTargetAtTime(to, t, tc); };
+    return {
+      move() {
+        if (!s || !self.enabled || !self.ctx || !self.buf[name]) return;
+        if (!v) {
+          if (self.ctx.state === "suspended") self.ctx.resume().catch(() => {});
+          const b = self.buf[name], src = self.ctx.createBufferSource(), g = self.ctx.createGain(), a = s.loop[0], e = Math.min(s.loop[1], b.duration);
+          src.buffer = b; src.loop = true; src.loopStart = a; src.loopEnd = e; g.gain.value = 0;
+          src.connect(g); g.connect(self.ctx.destination); src.start(0, a + Math.random() * (e - a));   // a different spot of the paper each stroke
+          v = { name, pri: s.pri, t: performance.now(), src, g, loop: true }; self.voices.push(v);
+          self.log.push({ name, t: Math.round(v.t) }); if (self.log.length > 60) self.log.shift();
+        }
+        if (!on) { on = true; ramp(s.gain, 0.025); }
+        clearTimeout(idle); idle = setTimeout(() => { if (v && on) { on = false; ramp(0, 0.05); } }, 140);
+      },
+      stop() { clearTimeout(idle); on = false; if (v) { self.stopVoice(v); v = null; } },
+    };
   },
   stopVoice(v) {
     try { const t = this.ctx.currentTime; v.g.gain.setTargetAtTime(0, t, 0.015); v.src.stop(t + 0.08); } catch (e) {}
@@ -3638,7 +3697,7 @@ async function boot() {
 window.AngerGame = {
   registerActivity(id, render, opts = {}) { ActivityModules[id] = { render, ...opts }; },
   progress: () => JSON.parse(JSON.stringify(Store.state)),
-  sfx: { log: () => Sfx.log.slice(), enabled: () => Sfx.enabled },   // testing: sounds actually started
+  sfx: { log: () => Sfx.log.slice(), enabled: () => Sfx.enabled, active: () => Sfx.voices.map(v => v.name), sources: () => Object.assign({}, Sfx.used), decoded: () => Object.keys(Sfx.buf) },   // testing
   activities: ACTIVITIES.map(a => ({ id: a.id, name: a.name })),
 };
 /* =========================================================
@@ -5956,7 +6015,8 @@ function BrainDumpCanvas(host, state, onChange) {
   cv.className = "jr-canvas"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "กระดาษสำหรับเทความคิด วาดด้วยนิ้ว เมาส์ หรือปากกาสไตลัส");
   host.appendChild(cv);
   const ctx = cv.getContext("2d");
-  let scale = 1, live = null;
+  let scale = 1, live = null, snd = null;   // snd: the pencil sound of the stroke being drawn
+  const quiet = () => { if (snd) { snd.stop(); snd = null; } };
   const redraw = () => { ctx.clearRect(0, 0, cv.width, cv.height); jrPaint(ctx, state.brainDumpStrokes, scale, D.eraserScale); };
   const fit = () => {
     const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
@@ -5970,23 +6030,26 @@ function BrainDumpCanvas(host, state, onChange) {
     const col = D.colors.find(c => c.id === state.selectedColor), sz = D.sizes.find(s => s.id === state.brushSize);
     live = { id: e.pointerId, s: { tool: state.drawingTool, hex: col.hex, px: sz.px, pts: pt(e) } };
     state.brainDumpStrokes.push(live.s);
+    if (live.s.tool === "eraser") Sfx.play("tap");             // one soft tap as each eraser stroke begins
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     redraw();
   });
   cv.addEventListener("pointermove", (e) => {
     if (!live || e.pointerId !== live.id) return;
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-    for (const ev of (evs.length ? evs : [e])) { const [x, y] = pt(ev), p = live.s.pts; if (Math.hypot(x - p[p.length - 2], y - p[p.length - 1]) > 1.5) p.push(x, y); }
+    let moved = false;
+    for (const ev of (evs.length ? evs : [e])) { const [x, y] = pt(ev), p = live.s.pts; if (Math.hypot(x - p[p.length - 2], y - p[p.length - 1]) > 1.5) { p.push(x, y); moved = true; } }
+    if (moved && live.s.tool !== "eraser") (snd = snd || Sfx.loop("draw")).move();   // the pencil sounds only while the line really grows
     redraw();
   });
-  const end = (e) => { if (!live || (e && e.pointerId !== live.id)) return; live = null; onChange(); };
+  const end = (e) => { if (!live || (e && e.pointerId !== live.id)) return; live = null; quiet(); onChange(); };
   cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end); cv.addEventListener("lostpointercapture", end);
   cv.addEventListener("contextmenu", (e) => e.preventDefault());
   const ro = new ResizeObserver(fit); ro.observe(cv);
   return {
     undo() { if (state.brainDumpStrokes.length) { state.brainDumpStrokes.pop(); redraw(); onChange(); } },
     clear() { if (jrVisible(state.brainDumpStrokes).length) { state.brainDumpStrokes.push({ tool: "clear", pts: [] }); redraw(); onChange(); } },
-    destroy() { ro.disconnect(); live = null; },
+    destroy() { ro.disconnect(); live = null; quiet(); },
   };
 }
 
