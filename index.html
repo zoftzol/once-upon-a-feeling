@@ -1796,6 +1796,18 @@ button.tarot-tile:active{transform:scale(.95)}
 .jw-say-spirit{flex:1}
 .jw-intro-lead{text-align:left;text-wrap:pretty;line-height:1.6}   /* one intro paragraph, no speech tail; wraps to the phone width */
 .jw-intro-lead::after{display:none}
+/* intro has a single action now (no skip here; exit = back button): a little air above it, and on short phones a
+   slightly smaller scene + tighter gaps so the start button is on screen without scrolling (text sizes unchanged) */
+.jw-intro-actions{margin-top:6px}
+.jw .jr-screen[data-screen="intro"]{box-sizing:border-box;display:flex;flex-direction:column}   /* min-height:100% + bottom padding no longer overflows by 18px */
+.jw .jr-screen[data-screen="intro"] > .jr-body{flex:1 0 auto;justify-content:center;padding-bottom:4vh}   /* tall screens: the content sits a little above centre instead of leaving an empty bottom */
+@media (max-height: 600px){
+  .jw .jr-screen[data-screen="intro"] .jr-body{gap:8px}
+  .jw .jr-screen[data-screen="intro"] .jw-scene{width:auto;height:min(96px, 17vh);max-width:100%}
+  .jw .jr-screen[data-screen="intro"]{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .jw .jr-screen[data-screen="intro"] > .jr-body{padding-bottom:0}
+  .jw-intro-actions{margin-top:2px}
+}
 .jw-say-spirit::after{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;width:16px;height:16px;background:#FFFDF7;border-left:2px solid #E3CBA6;border-bottom:2px solid #E3CBA6;transform:rotate(45deg)}
 .jw-say-left::after{content:"";position:absolute;right:-9px;top:50%;margin-top:-8px;width:16px;height:16px;background:#FFFDF7;border-right:2px solid #E3CBA6;border-top:2px solid #E3CBA6;transform:rotate(45deg)}
 .jw-paper{background:#F4E4C6}
@@ -6065,8 +6077,7 @@ function JournalActivity(root, api, { replay } = {}) {
       <img class="jw-scene" src="${C.assets.introScene}" width="560" height="640" alt="${esc(I.sceneAlt)}">
       <p class="jw-say jw-intro-lead">${esc(I.lead)}</p>
       <p class="jr-inst">${phrasesHTML(I.instruction, I.instructionPhrases)}</p>
-      <div class="jr-actions"><button class="jr-btn" data-jr="start">${esc(I.start)} ${ICON.chevron}</button>
-        <button class="jr-btn2" data-jr="skipActivity">${esc(I.skip)}</button></div>`; },
+      <div class="jr-actions jw-intro-actions"><button class="jr-btn" data-jr="start">${esc(I.start)} ${ICON.chevron}</button></div>`; },
     braindump() { const B = C.brainDump; return `
       ${badge(B.title)}<p class="jr-inst">${phrasesHTML(B.instruction, B.instructionPhrases)}</p>
       <div class="jr-canvas-wrap jw-paper"><p class="jw-scrollhint" role="note" hidden><span>${esc(B.scrollHint)}</span><i class="jw-scrollhint-arrow" aria-hidden="true">${BB_ICON.down}</i></p></div>
