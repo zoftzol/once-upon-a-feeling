@@ -1378,6 +1378,7 @@ button.tarot-tile:active{transform:scale(.95)}
 .cr-zone-hit{display:flex;align-items:center;gap:calc(12 * var(--u));padding:calc(14 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u));text-align:left;background:var(--zh);-webkit-tap-highlight-color:transparent}
 .cr-zones-3 .cr-zone-hit{flex-direction:column;text-align:center;gap:2px}
 .cr-zone-icon{flex:none;width:max(30px, calc(80 * var(--u)));height:auto;pointer-events:none}
+.cr-zone-icon[src$="/26.webp"],.cr-zone-icon[src$="/27.webp"]{aspect-ratio:1;object-fit:contain}
 .cr-zones-3 .cr-zone-icon{width:max(26px, calc(62 * var(--u)))}
 .cr-zone-t{display:flex;flex-direction:column;min-width:0}
 .cr-zone-t b{font-family:var(--font-display);font-weight:700;font-size:max(15px, calc(46 * var(--u)));line-height:1.2;color:#3D2C4E}
@@ -1544,7 +1545,7 @@ button.tarot-tile:active{transform:scale(.95)}
 .cr2-cats ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2, 1fr);gap:clamp(6px, 2.4cqw, 12px)}
 .cr2-cats li{--bg:#DCEBF7;--bd:#9DC0E0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border-radius:18px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--bd);text-align:center}
 .cr2-steps.cr2-cats li[data-tone="blue"]{--bg:#DCEBF7;--bd:#9DC0E0}.cr2-steps.cr2-cats li[data-tone="lavender"]{--bg:#ECE0FA;--bd:#C7AEE6}
-.cr2-cats li img{width:auto;height:clamp(34px, 6cqh, 64px);object-fit:contain}
+.cr2-cats li img{width:auto;height:clamp(34px, 6cqh, 64px);aspect-ratio:1;object-fit:contain}   /* category art (26/27.webp): square, same box for both */
 .cr2-cats li b{font-family:var(--font-display);font-weight:700;font-size:1.05rem;color:var(--cr-ink)}
 .cr2-steps ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2, 1fr);gap:clamp(6px, 2.4cqw, 12px)}
 .cr2-steps li{--bg:#FBE0D3;--bd:#F0BBA8;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px 8px;border-radius:18px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--bd)}
@@ -5131,7 +5132,7 @@ const CR_CONFIG = {
     spiritHead: "assets/cr/spirit-head.webp", spiritWave: "assets/cr/spirit-wave.webp",
     guideRabbit: "assets/cr/v3-guide-rabbit-art.webp",
     mirrorFrame: "assets/cr/mirror-frame-v3.webp",   // oval teal + gold frame (white cut away → transparent); glass + content sit in its opening   // Rabbit - Art01(2): beside the hint bubble in steps 1 & 2
-    iconFact: "assets/cr/icon-fact.webp", iconThought: "assets/cr/icon-thought.webp",
+    iconFact: "assets/cr/26.webp", iconThought: "assets/cr/27.webp",
   },
   // hit / overlay boxes [x0, y0, x1, y1] in wireframe px
   layout: {
@@ -5149,9 +5150,9 @@ const CR_CONFIG = {
     button: "เริ่มจัดการ์ด",
     categories: [   // the two boxes under the rabbit = the two sorting categories (no numbers)
       { title: "ข้อเท็จจริง", sub: "สิ่งที่เกิดขึ้นจริงและตรวจสอบได้", subPhrases: ["สิ่งที่เกิดขึ้นจริง", "และตรวจสอบได้"],
-        ex: "เต่าเข้าเส้นชัยก่อนกระต่าย", exPhrases: ["เต่าเข้าเส้นชัย", "ก่อนกระต่าย"], icon: "assets/cr/icon-fact.webp", tone: "blue" },
+        ex: "เต่าเข้าเส้นชัยก่อนกระต่าย", exPhrases: ["เต่าเข้าเส้นชัย", "ก่อนกระต่าย"], icon: "assets/cr/26.webp", tone: "blue" },
       { title: "การตีความ", sub: "สิ่งที่เราคิดหรือคาดเดาจากเหตุการณ์", subPhrases: ["สิ่งที่เราคิด", "หรือคาดเดา", "จากเหตุการณ์"],
-        ex: "เต่าคงคิดว่ากระต่ายไม่เก่ง", exPhrases: ["เต่าคงคิดว่า", "กระต่ายไม่เก่ง"], icon: "assets/cr/icon-thought.webp", tone: "lavender" },
+        ex: "เต่าคงคิดว่ากระต่ายไม่เก่ง", exPhrases: ["เต่าคงคิดว่า", "กระต่ายไม่เก่ง"], icon: "assets/cr/27.webp", tone: "lavender" },
     ],
     alt: "Facts vs. Interpretations แยกข้อเท็จจริงกับการตีความ",
   },
@@ -5167,8 +5168,8 @@ const CR_CONFIG = {
     progress: "การ์ดที่จัดแล้ว",
     sceneAlt: "กระต่ายนั่งกอดอกโกรธ ภูตกระต่ายลอยอยู่ข้าง ๆ",
     zones: [
-      { id: "fact", title: "ข้อเท็จจริง", sub: "สิ่งที่เกิดขึ้นจริงและตรวจสอบได้", subPhrases: ["สิ่งที่เกิดขึ้นจริง", "และตรวจสอบได้"], icon: "assets/cr/icon-fact.webp", tone: "blue" },
-      { id: "thought", title: "การตีความ", sub: "สิ่งที่เราคิดหรือคาดเดาจากเหตุการณ์", subPhrases: ["สิ่งที่เราคิด", "หรือคาดเดา", "จากเหตุการณ์"], icon: "assets/cr/icon-thought.webp", tone: "lavender" },
+      { id: "fact", title: "ข้อเท็จจริง", sub: "สิ่งที่เกิดขึ้นจริงและตรวจสอบได้", subPhrases: ["สิ่งที่เกิดขึ้นจริง", "และตรวจสอบได้"], icon: "assets/cr/26.webp", tone: "blue" },
+      { id: "thought", title: "การตีความ", sub: "สิ่งที่เราคิดหรือคาดเดาจากเหตุการณ์", subPhrases: ["สิ่งที่เราคิด", "หรือคาดเดา", "จากเหตุการณ์"], icon: "assets/cr/27.webp", tone: "lavender" },
     ],
     // shown in this order (left → right, top → bottom). category = the answer each drop is checked against (never shown)
     cards: [
