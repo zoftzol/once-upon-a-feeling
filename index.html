@@ -968,6 +968,15 @@ button.tarot-tile:active{transform:scale(.95)}
 .bb-done-card .bb-ribbon{padding:10px 22px;font-size:clamp(1.15rem, 6cqw, 1.5rem);white-space:nowrap}
 .bb-done-card .bb-rabbit-paint2{margin:0}
 .bb-help-card [data-bb=helpOk]{position:sticky;bottom:0;flex:none}   /* the confirm button never scrolls out of reach */
+/* instruction popup: live demo rail (own state, no timer) — the legend row and arrow for the current movement light up */
+.bb-tut-demo .bb-tube{cursor:grab}
+@media (max-height: 640px){.bb-help-card .bb-tut-wrap.bb-tut-demo{height:min(170px, 29vh)}}   /* short phones: enough rail to drag the rabbit knob (the popup still fits without scrolling) */
+.bb-tut-demo .bb-tut-up,.bb-tut-demo .bb-tut-down{opacity:.45;transition:opacity .2s, transform .2s}
+.bb-tut-demo[data-move="up"] .bb-tut-up,.bb-tut-demo[data-move="down"] .bb-tut-down{opacity:1;transform:scale(1.25)}
+.bb-help .bb-legend li{transition:background-color .2s, box-shadow .2s, transform .2s}
+.bb-help .bb-legend li.is-now{background:#FDF0C4;box-shadow:inset 0 0 0 2px #E6C25A;transform:translateX(2px)}
+.bb-help .bb-legend li.is-now .bb-li-ico{transform:scale(1.12)}
+@media (prefers-reduced-motion: reduce){.bb-tut-demo .bb-tut-up,.bb-tut-demo .bb-tut-down,.bb-help .bb-legend li{transition:none}.bb-tut-demo[data-move] .bb-tut-up,.bb-tut-demo[data-move] .bb-tut-down,.bb-help .bb-legend li.is-now{transform:none}}
 @media (max-height: 640px){
   .bb-help-card{gap:6px;padding:14px 12px}
   .bb-help-card .bb-h2{font-size:1.05rem;padding:4px 18px}
@@ -1603,6 +1612,22 @@ button.tarot-tile:active{transform:scale(.95)}
 .cr2-say{text-wrap:balance}
 .cr2-intro .cr2-pair{min-height:clamp(112px, 22cqh, 190px)}   /* the thinking rabbit keeps a readable size; a short phone scrolls a little instead */
 .cr2-intro .cr2-scene{flex:1 0 auto;min-height:auto}   /* never shrinks below its content, so the bubble can never ride up over the title */
+/* intro on short screens (9:16 phones, desktop frame): the rabbit sits beside the bubble instead of under it, so the whole
+   introduction and "เริ่มจัดการ์ด" fit one screen with unchanged text sizes; the button is sticky as a fallback for very short windows */
+.cr2-foot-intro{position:sticky;bottom:0;z-index:2;background:linear-gradient(rgba(248,248,232,0), #F8F8E8 12px)}
+@container (max-height: 790px){ .cr2-intro .cr2-pair{min-height:clamp(112px, 19cqh, 190px)} }   /* desktop frame: a slightly shorter rabbit box, same layout */
+@container (max-height: 700px){
+  .cr2-intro .cr2-scene{flex:1 1 auto;flex-direction:row-reverse;align-items:center;justify-content:center;gap:10px;padding:0 4px 0 2px}
+  .cr2-intro .cr2-say{flex:1 1 0;max-width:330px;min-width:0;padding:8px 10px;border-radius:22px;text-wrap:pretty}
+  .cr2-intro .cr2-say::after{left:-9px;right:auto;top:calc(50% - 8px);bottom:auto;border:0;border-left:2px solid #E9D5B2;border-bottom:2px solid #E9D5B2}
+  .cr2-intro .cr2-pair{flex:0 0 auto;width:clamp(96px, 29cqw, 150px);height:auto;min-height:0;margin:0;align-items:center}
+  .cr2-intro .cr2-pair .cr2-think{width:100%;height:auto;max-width:none}
+}
+@container (max-height: 600px){ .cr2-intro{gap:6px} .cr2-intro .cr2-cats{margin-top:2px} .cr2-intro .cr2-foot-intro{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))} }
+@container (max-width: 296px){
+  .cr2-intro .cr2-title{padding-left:12px;padding-right:12px}
+  .cr2-intro .cr2-title .en{font-size:min(5.6cqw, 1.2rem);white-space:nowrap}
+}
 .cr2 .cr-h-task{font-size:clamp(1.05rem, 4.9cqw, 1.45rem);line-height:1.35;text-wrap:balance;margin-bottom:12px}
 .cr2 .cr-pool-1 .cr-card span,.cr2 .cr-drop .cr-card:not(.is-ev) span{overflow-wrap:normal;text-wrap:balance}
 @container (max-width: 374px){.cr2 .cr-pool-1{grid-template-columns:repeat(2, 1fr)}}   /* narrow phones: 2 wider columns, so a card reads in 2–3 lines */
@@ -1833,7 +1858,17 @@ button.tarot-tile:active{transform:scale(.95)}
 .jw-reader-talk .jw-say::after{left:-9px;right:auto;border:0;border-left:2px solid #E3CBA6;border-bottom:2px solid #E3CBA6}
 /* Batch 06 — small-phone layout */
 .jw .jr-canvas{max-height:none;width:min(100%, calc(58vh * 1000 / 1100));margin:0 auto}   /* size by width so the drawing area keeps its shape (pointer mapping stays exact) */
-.jw .jr-canvas-wrap{display:flex;justify-content:center}
+.jw .jr-canvas-wrap{display:flex;justify-content:center;position:relative;margin-top:6px}   /* room above the frame for the scroll guide */
+/* scroll guide: a pill centred on the canvas frame's top edge (in the gap above the drawing surface); touches pass through it */
+.jw-scrollhint{position:absolute;left:50%;top:-13px;z-index:2;display:flex;align-items:center;gap:6px;max-width:calc(100% - 16px);margin:0;padding:1px 9px 1px 12px;border-radius:999px;
+  background:#FFFCF4;border:2px solid #D9B791;box-shadow:0 3px 0 #E2C59E, 0 6px 12px -6px rgba(101,68,47,.35);font-family:var(--font-display);font-weight:600;font-size:.8rem;line-height:1.3;color:var(--jr-ink);
+  white-space:nowrap;pointer-events:none;transform:translateX(-50%);animation:jw-hint-in .4s ease both}
+.jw-scrollhint-arrow{display:grid;place-items:center;width:16px;height:16px;flex:none;color:var(--jr-orange);animation:jw-hint-bob 1.3s ease-in-out infinite}
+.jw-scrollhint-arrow svg{width:100%;height:100%}
+.jw-scrollhint.is-out{opacity:0;transform:translate(-50%, -4px);transition:opacity .3s ease, transform .3s ease}
+@keyframes jw-hint-in{from{opacity:0;transform:translate(-50%, -4px)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes jw-hint-bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion: reduce){.jw-scrollhint{animation:none}.jw-scrollhint-arrow{animation:none}}
 .jw .jr-privacy{text-wrap:balance}
 .jw-dock{position:sticky;bottom:0;z-index:3;margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(248,243,232,0), #F8F3E8 14px)}
 .jw-dock .jr-btn{flex:1.25;min-width:0;white-space:nowrap}
@@ -4185,15 +4220,19 @@ function BoxBreathingGame(root, api, { replay } = {}) {
             <p class="bb-bubble bb-bubble-hint">${esc(BB.HELP_ROLE)}</p>
           </div>
           <div class="bb-tut">
-            <div class="bb-tut-wrap" aria-hidden="true">
-              <div class="bb-tube bb-tube-tut is-static"><span class="bb-fill"></span><span class="bb-knob"><span class="bb-knob-ring"></span><img class="bb-knob-img" src="${BB.art.knob.src}" width="${BB.art.knob.w}" height="${BB.art.knob.h}" alt=""></span></div>
-              <span class="bb-tut-up">${BB_ICON.up}</span><span class="bb-tut-down">${BB_ICON.down}</span>
+            <div class="bb-tut-wrap bb-tut-demo">
+              <div class="bb-tube bb-tube-tut" data-zone="">
+                <span class="bb-zone bb-zone-top"></span><span class="bb-zone bb-zone-bottom"></span><span class="bb-fill"></span>
+                <button class="bb-knob" role="slider" aria-label="ลองเลื่อนหมุด (ตัวอย่าง ไม่มีจับเวลา)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="ด้านล่าง">
+                  <span class="bb-knob-ring"></span><img class="bb-knob-img" src="${BB.art.knob.src}" width="${BB.art.knob.w}" height="${BB.art.knob.h}" alt=""></button>
+              </div>
+              <span class="bb-tut-up" aria-hidden="true">${BB_ICON.up}</span><span class="bb-tut-down" aria-hidden="true">${BB_ICON.down}</span>
             </div>
             <ol class="bb-legend">
-              <li><span class="bb-li-ico">${BB_ICON.up}</span><span><b>เลื่อนขึ้น</b>ตอนหายใจเข้า</span></li>
-              <li><span class="bb-li-ico is-pause">${BB_ICON.pauseBtn}</span><span><b>ค้างไว้</b>ตอนกลั้นหายใจ <span class="nobr">(ด้านบน)</span></span></li>
-              <li><span class="bb-li-ico">${BB_ICON.down}</span><span><b>เลื่อนลง</b>ตอนหายใจออก</span></li>
-              <li><span class="bb-li-ico is-pause">${BB_ICON.pauseBtn}</span><span><b>ค้างไว้</b>ตอนกลั้นหายใจ <span class="nobr">(ด้านล่าง)</span></span></li>
+              <li data-demo="up"><span class="bb-li-ico">${BB_ICON.up}</span><span><b>เลื่อนขึ้น</b>ตอนหายใจเข้า</span></li>
+              <li data-demo="holdTop"><span class="bb-li-ico is-pause">${BB_ICON.pauseBtn}</span><span><b>ค้างไว้</b>ตอนกลั้นหายใจ <span class="nobr">(ด้านบน)</span></span></li>
+              <li data-demo="down"><span class="bb-li-ico">${BB_ICON.down}</span><span><b>เลื่อนลง</b>ตอนหายใจออก</span></li>
+              <li data-demo="holdBottom"><span class="bb-li-ico is-pause">${BB_ICON.pauseBtn}</span><span><b>ค้างไว้</b>ตอนกลั้นหายใจ <span class="nobr">(ด้านล่าง)</span></span></li>
             </ol>
           </div>
           <p class="bb-safe">${BB.SAFE}</p>
@@ -4325,9 +4364,56 @@ function BoxBreathingGame(root, api, { replay } = {}) {
     const m = $q(".bb-help"); if (!m) return;
     S.helpOpen = open; S.isPaused = open; S.isDragging = false; S.kbDir = 0; S.knobVelocity = 0; S.targetPosition = S.knobPosition;
     m.hidden = !open; $q(".bb-play").classList.toggle("is-paused", open);
-    if (open) { m.querySelector(".bb-help-card").scrollTop = 0; $q("[data-bb=helpOk]").focus({ preventScroll: true }); }
-    else $q(".bb-knob").focus({ preventScroll: true });
+    if (open) { m.querySelector(".bb-help-card").scrollTop = 0; $q("[data-bb=helpOk]").focus({ preventScroll: true }); demo.start(); }
+    else { demo.stop(); $q(".bb-arena .bb-knob").focus({ preventScroll: true }); }
   };
+  /* instruction popup demo: the same rail + rabbit knob, on its own state (never touches S / the timer / the round).
+     Drag it up and down and hold it at either end, as often as you like; it starts again at the bottom every time the popup opens. */
+  const demo = (() => {
+    const D = { knobPosition: 0, targetPosition: 0, isDragging: false, dragOffset: 0, kbDir: 0 };
+    let ctl = null, tube = null, raf = 0, last = 0, hold = 0, prev = 0, mode = "", ro = null;
+    const els = () => { const w = $q(".bb-tut-demo"); return w && { w, tube: w.querySelector(".bb-tube"), knob: w.querySelector(".bb-knob") }; };
+    const TEXT = { up: "กำลังเลื่อนขึ้น", holdTop: "ค้างไว้ด้านบน", down: "กำลังเลื่อนลง", holdBottom: "ค้างไว้ด้านล่าง" };
+    const paint = (dt) => {
+      const e = els(); if (!e || !ctl) return;
+      const y = D.knobPosition, v = (y - prev) / Math.max(dt, 1e-3); prev = y;
+      const zone = y >= 0.95 ? "top" : y <= 0.05 ? "bottom" : "";
+      hold = zone && D.isDragging ? Math.min(1, hold + dt / 2) : 0;               // the hold ring fills while the knob is held at an end
+      let m = mode;
+      if (zone === "top" && D.isDragging) m = "holdTop";
+      else if (zone === "bottom" && D.isDragging) m = "holdBottom";
+      else if (v > 0.15) m = "up";
+      else if (v < -0.15) m = "down";
+      else if (!D.isDragging) m = "";
+      if (m !== mode) {
+        mode = m;
+        root.querySelectorAll(".bb-help .bb-legend li").forEach(li => li.classList.toggle("is-now", li.dataset.demo === m));
+        e.w.dataset.move = m;
+      }
+      ctl.paint();
+      e.tube.dataset.zone = zone; e.tube.style.setProperty("--hold", hold.toFixed(3));
+      e.knob.setAttribute("aria-valuetext", TEXT[m] || (zone === "top" ? "ด้านบน" : zone === "bottom" ? "ด้านล่าง" : `${Math.round(y * 100)}%`));
+      const r = $q(".bb-rabbit-tut"); if (r) r.style.transform = S.lowFx ? "" : `scale(${(1 + 0.035 * y).toFixed(4)}, ${(1 + 0.05 * y).toFixed(4)})`;   // the rabbit breathes with the knob
+    };
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (D.kbDir) D.targetPosition = bbClamp01(D.targetPosition + D.kbDir * dt * 0.6);
+      if (D.isDragging) D.knobPosition += (D.targetPosition - D.knobPosition) * Math.min(1, dt * 16);   // follows the finger; stays put when let go
+      paint(dt);
+      raf = requestAnimationFrame(tick);
+    };
+    return {
+      start() {
+        const e = els(); if (!e) return;
+        if (tube !== e.tube) { tube = e.tube; ctl = bbBindTube(e.tube, e.knob, D, { locked: () => !S.helpOpen }); }
+        Object.assign(D, { knobPosition: 0, targetPosition: 0, isDragging: false, dragOffset: 0, kbDir: 0 }); hold = 0; prev = 0; mode = "x";
+        e.knob.classList.remove("is-grabbed");
+        ctl.measure(); ro && ro.disconnect(); ro = new ResizeObserver(() => ctl.measure()); ro.observe(e.tube);
+        cancelAnimationFrame(raf); last = performance.now(); paint(0.016); raf = requestAnimationFrame(tick);
+      },
+      stop() { cancelAnimationFrame(raf); raf = 0; ro && ro.disconnect(); ro = null; if (ctl) ctl.drop(); const r = $q(".bb-rabbit-tut"); if (r) r.style.transform = ""; },
+    };
+  })();
   const onVis = () => { if (document.hidden && S.screen === "play" && !S.isPaused && !S.isCompleted) setPaused(true); };
   document.addEventListener("visibilitychange", onVis);
 
@@ -4356,7 +4442,7 @@ function BoxBreathingGame(root, api, { replay } = {}) {
   });
 
   render("intro");
-  return () => { stopLoop(); document.removeEventListener("visibilitychange", onVis); };
+  return () => { stopLoop(); demo.stop(); document.removeEventListener("visibilitychange", onVis); };
 }
 ActivityModules.boxBreathing = { render: BoxBreathingGame, fullscreen: true };
 
@@ -5578,6 +5664,7 @@ const JOURNAL_CONFIG = {
     sizes: [ { id: "s", px: 8, name: "เส้นเล็ก" }, { id: "m", px: 18, name: "เส้นกลาง" }, { id: "l", px: 34, name: "เส้นใหญ่" } ],
     eraserScale: 2.2,
     clearConfirm: "ล้างภาพทั้งหมดใช่ไหม? (กด “ย้อนกลับ” เพื่อเอาภาพคืนได้)",
+    scrollHint: "เลื่อนลงเพื่อเลือกสีและขนาดเส้น",
     done: "ไปต่อ", skip: "ข้าม",
   },
   // the supplied notebook-on-table picture; every box below is in its own pixels
@@ -5674,6 +5761,7 @@ const journalInitialState = () => ({
   readerSpread: 0, selectedConnection: null, visitedConnections: [], completed: false,
 });
 let JOURNAL_STATE = null;   // memory only (see PRIVACY note)
+let JR_SCROLL_HINT_SEEN = false;   // the "scroll down for colours & sizes" guide: shown until the player first scrolls to the tools (this page session; nothing stored)
 
 const JR_ICON = {
   sun: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="6.5" fill="#F7D04B" stroke="#D9A72E" stroke-width="1.4"/><g stroke="#E9B83A" stroke-width="2.2" stroke-linecap="round"><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/></g></svg>',
@@ -5980,7 +6068,7 @@ function JournalActivity(root, api, { replay } = {}) {
         <button class="jr-btn2" data-jr="skipActivity">${esc(I.skip)}</button></div>`; },
     braindump() { const B = C.brainDump; return `
       ${badge(B.title)}<p class="jr-inst">${phrasesHTML(B.instruction, B.instructionPhrases)}</p>
-      <div class="jr-canvas-wrap jw-paper"></div>
+      <div class="jr-canvas-wrap jw-paper"><p class="jw-scrollhint" role="note" hidden><span>${esc(B.scrollHint)}</span><i class="jw-scrollhint-arrow" aria-hidden="true">${BB_ICON.down}</i></p></div>
       <div class="jr-tools" role="toolbar" aria-label="เครื่องมือวาด">
         <button class="jr-tool" data-tool="pen" aria-pressed="${S.drawingTool === "pen"}">${JR_ICON.pen}<span>ปากกา</span></button>
         <button class="jr-tool" data-tool="eraser" aria-pressed="${S.drawingTool === "eraser"}">${JR_ICON.eraser}<span>ยางลบ</span></button>
@@ -6052,7 +6140,7 @@ function JournalActivity(root, api, { replay } = {}) {
     nav.classList.toggle("has-more", i < n - 1);   // the next-page arrow stands out while more pages follow
   };
   const after = {
-    braindump() { canvas = BrainDumpCanvas($(".jr-canvas-wrap", root), S, () => syncDraw()); parts.push(canvas); syncDraw(); },
+    braindump() { canvas = BrainDumpCanvas($(".jr-canvas-wrap", root), S, () => syncDraw()); parts.push(canvas); syncDraw(); scrollHint(); },
     writing() {
       const reduceNow = matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!S.isAnimationCompleted && S.animationProgress === 0) {
@@ -6070,6 +6158,18 @@ function JournalActivity(root, api, { replay } = {}) {
     m.addEventListener("pointerdown", (e) => { sx = e.clientX; sy = e.clientY; });
     m.addEventListener("pointerup", (e) => { if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3 && desk) desk.goSpread(S.readerSpread + (dx < 0 ? 1 : -1)); });
     m.addEventListener("pointercancel", () => { sx = null; });
+  };
+  // first visit: a small guide on the canvas frame says the colours and line sizes are further down; it goes away for good
+  // once the line-size row has been scrolled into view above the bottom buttons (never shown when it is already visible)
+  const scrollHint = () => {
+    const hint = $(".jw-scrollhint", root); if (!hint || JR_SCROLL_HINT_SEEN) return;
+    const reached = () => { const t = $(".jr-sizes", root), d = $(".jw-dock", root); return !t || !d || t.getBoundingClientRect().bottom <= d.getBoundingClientRect().top + 2; };
+    const onScroll = () => { if (!reached()) return; JR_SCROLL_HINT_SEEN = true; hint.classList.add("is-out"); root.removeEventListener("scroll", onScroll); setTimeout(() => { hint.hidden = true; }, 350); };
+    requestAnimationFrame(() => {
+      if (!hint.isConnected || reached()) return;
+      hint.hidden = false; root.addEventListener("scroll", onScroll, { passive: true });
+      parts.push({ destroy() { root.removeEventListener("scroll", onScroll); } });
+    });
   };
   const syncDraw = () => {
     const u = $('[data-jr="undo"]', root), c = $('[data-jr="clear"]', root);
